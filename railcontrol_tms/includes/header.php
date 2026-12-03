@@ -206,6 +206,14 @@ $rootPrefix = (
             ▥ <span>Reports</span>
         </a>
 
+        <!-- My Profile (Semua Staf) -->
+        <a
+            class="nav-link <?= $activePage === 'profile' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>users/profile.php"
+        >
+            ⚙ <span>My profile</span>
+        </a>
+
 
         <!-- Administrator Only: User Management -->
         <?php if ((current_user()['role'] ?? '') === 'Administrator'): ?>
