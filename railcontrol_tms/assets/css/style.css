@@ -99,19 +99,6 @@ body.welcome-fullscreen {
     margin-top: 2px;
 }
 
-.hero-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 14px;
-    border-radius: 99px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.7px;
-    background: rgba(20, 184, 166, 0.16);
-    color: #5EEAD4;
-    border: 1px solid rgba(20, 184, 166, 0.35);
-}
 
 .hero-copy h1 {
     margin: 0 0 14px;
@@ -159,25 +146,6 @@ body.welcome-fullscreen {
     box-shadow: 0 12px 26px rgba(20, 184, 166, 0.45);
 }
 
-.btn-secondary-glass {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 22px;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    color: #F8FAFC !important;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    text-decoration: none !important;
-    transition: all 0.15s ease;
-}
-
-.btn-secondary-glass:hover {
-    background: rgba(255, 255, 255, 0.16);
-    border-color: #14B8A6;
-}
 
 /* Edge-to-Edge Train Animation Stage */
 .train-stage-full {
@@ -612,5 +580,151 @@ background: #0F1E2E ;
     }
     .hero-clock-digits {
         font-size: 30px;
+    }
+}
+
+/* ================= LOGIN FORM CARD & CONTROLS ================= */
+.rc-login-panel {
+    background: #F4F7FA !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 32px 24px !important;
+}
+
+.rc-login-nav-back {
+    width: 100%;
+    max-width: 420px;
+    margin-bottom: 12px;
+    text-align: right;
+}
+
+.rc-login-nav-back a {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    text-decoration: none;
+    transition: color 0.16s ease;
+}
+
+.rc-login-nav-back a:hover {
+    color: #0D9488;
+}
+
+.rc-login-box {
+    width: 100% !important;
+    max-width: 420px !important;
+    background: #FFFFFF !important;
+    padding: 36px 34px !important;
+    border-radius: 18px !important;
+    border: 1px solid #E2E8F0 !important;
+    box-shadow: 0 18px 40px -15px rgba(15, 23, 42, 0.08) !important;
+}
+
+.rc-login-field {
+    margin-bottom: 18px !important;
+}
+
+.rc-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.rc-input-icon {
+    position: absolute;
+    left: 13px;
+    color: #94A3B8;
+    display: inline-flex;
+    pointer-events: none;
+}
+
+.rc-input-wrap input {
+    width: 100% !important;
+    padding: 11px 40px 11px 40px !important;
+    border-radius: 10px !important;
+    border: 1px solid #CBD5E1 !important;
+    background: #F8FAFC !important;
+    font-size: 14px !important;
+    color: #0F172A !important;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease !important;
+}
+
+.rc-input-wrap input:focus {
+    outline: none !important;
+    background: #FFFFFF !important;
+    border-color: #0D9488 !important;
+    box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.16) !important;
+}
+
+.rc-pass-toggle {
+    position: absolute;
+    right: 10px;
+    background: transparent;
+    border: 0;
+    padding: 4px;
+    cursor: pointer;
+    color: #64748B;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+}
+
+.rc-pass-toggle:hover {
+    color: #0F172A;
+    background: #E2E8F0;
+}
+
+/* Hide Microsoft Edge / IE built-in password reveal icon */
+.rc-input-wrap input::-ms-reveal,
+.rc-input-wrap input::-ms-clear {
+    display: none !important;
+}
+
+.rc-login-submit {
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px 18px;
+    border: 1px solid rgba(20, 184, 166, 0.35);
+    border-radius: 11px;
+    background: linear-gradient(135deg, #0F1E2E 0%, #162D44 100%);
+    color: #FFFFFF;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 8px 18px -6px rgba(15, 30, 46, 0.3);
+    transition: all 0.18s ease;
+}
+
+.rc-login-submit:hover {
+    background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+    border-color: #14B8A6;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px -6px rgba(13, 148, 136, 0.38);
+}
+
+/* Make Right Login Panel Larger Than Left Branding Panel */
+.login-page {
+    grid-template-columns: 0.8fr 1.2fr !important;
+}
+
+.login-page .login-art {
+    padding: 40px 36px !important;
+}
+
+.login-page .login-art h1 {
+    font-size: 36px !important;
+    line-height: 1.15 !important;
+}
+
+@media (max-width: 900px) {
+    .login-page {
+        grid-template-columns: 1fr !important;
     }
 }

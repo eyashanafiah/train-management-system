@@ -29,9 +29,6 @@ if (!empty($_SESSION['user_id'])) {
                             <div class="brand-sub">OPERATIONS PLATFORM</div>
                         </div>
                 </div>
-                <span class="hero-pill">
-                    <span class="status-dot"></span> REAL-TIME CORRIDOR &amp; ASSET TELEMETRY
-                </span>
             </div>
 
             <div class="hero-copy">
@@ -43,7 +40,6 @@ if (!empty($_SESSION['user_id'])) {
 
                 <div class="hero-cta-group">
                     <a class="btn-primary-teal" href="login.php">Log in to Dashboard &rarr;</a>
-                    <a class="btn-secondary-glass" href="login.php?action=signup">Create Operator Account</a>
                 </div>
             </div>
         </div>
