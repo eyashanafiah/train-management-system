@@ -9,7 +9,7 @@ require_once __DIR__ . '/../includes/assets.php';
 
 require_login();
 
-if (!can_manage()) {
+if (!can_manage() && (current_user()['role'] ?? '') !== 'Inspector') {
     http_response_code(403);
     exit('You do not have permission to register infrastructure assets.');
 }
