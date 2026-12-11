@@ -1,8 +1,9 @@
 <?php
-session_start();
+
+require_once __DIR__ . '/config/app.php';
 
 // If user is already logged in, go straight to the dashboard
-if (!empty($_SESSION['user_id'])) {
+if (!empty($_SESSION['user'])) {
     header('Location: dashboard.php');
     exit;
 }
@@ -11,9 +12,9 @@ if (!empty($_SESSION['user_id'])) {
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RAILCONTROL – Railway Operations &amp; Track Maintenance Platform</title>
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=<?= filemtime(__DIR__ . '/assets/css/style.css') ?>">
 </head>
 <body class="welcome-fullscreen">
 
@@ -25,9 +26,9 @@ if (!empty($_SESSION['user_id'])) {
                 <div class="hero-brand">
                     <div class="brand-badge">R</div>
                     <div>
-                            <div class="brand-title">RAIL<span>CONTROL</span></div>
-                            <div class="brand-sub">OPERATIONS PLATFORM</div>
-                        </div>
+                        <div class="brand-title">RAIL<span>CONTROL</span></div>
+                        <div class="brand-sub">OPERATIONS PLATFORM</div>
+                    </div>
                 </div>
             </div>
 
@@ -120,7 +121,7 @@ if (!empty($_SESSION['user_id'])) {
                 <line x1="0" y1="141" x2="1440" y2="141" stroke="#94A3B8" stroke-width="2.5"/>
                 <line x1="0" y1="145" x2="1440" y2="145" stroke="#475569" stroke-width="2"/>
 
-                <!-- MOVING MODERN ELECTRIC BULLET TRAIN (Native SVG SMIL Animation so it always moves) -->
+                <!-- MOVING MODERN ELECTRIC BULLET TRAIN -->
                 <g>
                     <animateTransform
                         attributeName="transform"
@@ -149,7 +150,7 @@ if (!empty($_SESSION['user_id'])) {
                     <line x1="189" y1="96" x2="189" y2="132" stroke="#475569" stroke-width="1.5"/>
                     <line x1="193" y1="96" x2="193" y2="132" stroke="#475569" stroke-width="1.5"/>
 
-                    <!-- Pantograph Touching Overhead Wire (y=39) -->
+                    <!-- Pantograph Touching Overhead Wire -->
                     <g stroke="#CBD5E1" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="232,92 248,66 234,40"/>
                         <line x1="224" y1="39" x2="246" y2="39" stroke="#5EEAD4" stroke-width="2.5"/>
@@ -199,42 +200,43 @@ if (!empty($_SESSION['user_id'])) {
         </div>
     </section>
 
-    <!-- Bottom 4 Harmonized Dark-Navy Cards -->
-    <section class="bottom-cards-wrap">
-        <div class="feature-grid">
-            <div class="feature-card card-teal">
-                <div class="card-icon-box">&#9783;</div>
-                <h3>Asset monitoring</h3>
-                <p>Tracks, catenary, bridges and tunnels with live condition ratings and structural logs.</p>
-            </div>
+    <!-- Unified Illustrated System Gallery (Replaces Separate Text Cards) -->
+    <section class="gallery-wrap rc-unified-gallery" aria-label="System modules gallery">
+        <div class="gallery-grid rc-unified-grid">
+            <figure class="rc-gallery-card">
+                <img src="assets/img/train.svg" alt="Electric passenger train running on the main line" loading="lazy">
+                <figcaption>
+                    <strong>Fleet &amp; Asset Monitoring</strong>
+                </figcaption>
+            </figure>
 
-            <div class="feature-card card-sky">
-                <div class="card-icon-box">&#128197;</div>
-                <h3>Inspection scheduling</h3>
-                <p>Assign recording vehicles, trains, and engineering crews to active corridor segments.</p>
-            </div>
+            <figure class="rc-gallery-card">
+                <img src="assets/img/station.svg" alt="Station platform with departure board" loading="lazy">
+                <figcaption>
+                    <strong>Stations &amp; Scheduling</strong>
+                </figcaption>
+            </figure>
 
-            <div class="feature-card card-rose">
-                <div class="card-icon-box">&#9888;</div>
-                <h3>Defect lifecycle</h3>
-                <p>From field detection and severity risk grading to verified repair sign-off.</p>
-            </div>
+            <figure class="rc-gallery-card">
+                <img src="assets/img/signal.svg" alt="Trackside signal showing a green aspect" loading="lazy">
+                <figcaption>
+                    <strong>Signals &amp; Interlocking</strong>
+                </figcaption>
+            </figure>
 
-            <div class="feature-card card-amber">
-                <div class="card-icon-box">&#9673;</div>
-                <h3>GIS mapping &amp; tracking</h3>
-                <p>Live train positions, signal controls, and active maintenance work zones on one map.</p>
-            </div>
-        </div>
-    </section>
+            <figure class="rc-gallery-card">
+                <img src="assets/img/control.svg" alt="Dispatcher control screen showing live train positions" loading="lazy">
+                <figcaption>
+                    <strong>Control Centre &amp; GIS Tracking</strong>
+                </figcaption>
+            </figure>
 
-    <section class="gallery-wrap" aria-label="System gallery">
-        <div class="gallery-grid">
-            <figure><img src="assets/img/train.svg" alt="Electric passenger train running on the main line" loading="lazy"><figcaption>Fleet</figcaption></figure>
-            <figure><img src="assets/img/station.svg" alt="Station platform with departure board" loading="lazy"><figcaption>Stations</figcaption></figure>
-            <figure><img src="assets/img/signal.svg" alt="Trackside signal showing a green aspect" loading="lazy"><figcaption>Signals</figcaption></figure>
-            <figure><img src="assets/img/control.svg" alt="Dispatcher control screen showing live train positions" loading="lazy"><figcaption>Control Centre</figcaption></figure>
-            <figure><img src="assets/img/maintenance.svg" alt="Track maintenance and inspection gear" loading="lazy"><figcaption>Maintenance</figcaption></figure>
+            <figure class="rc-gallery-card">
+                <img src="assets/img/maintenance.svg" alt="Track maintenance and inspection gear" loading="lazy">
+                <figcaption>
+                    <strong>Maintenance &amp; Defect Lifecycle</strong>
+                </figcaption>
+            </figure>
         </div>
     </section>
 
