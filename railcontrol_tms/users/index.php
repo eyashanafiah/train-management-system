@@ -169,6 +169,7 @@ require __DIR__ . '/../includes/header.php';
 
 
     <form method="post" class="form-grid">
+<input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
 
         <!-- Full Name -->

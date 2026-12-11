@@ -216,6 +216,7 @@ require __DIR__ . '/../includes/header.php';
 
 
         <form method="post">
+<input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
             <input
                 type="hidden"
@@ -453,6 +454,7 @@ require __DIR__ . '/../includes/header.php';
                                     style="display: inline"
                                     onsubmit="return confirm('Delete this record?')"
                                 >
+<input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
                                     <input
                                         type="hidden"

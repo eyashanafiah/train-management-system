@@ -114,6 +114,7 @@ require __DIR__ . '/../includes/header.php';
     <?php endif; ?>
 
     <form method="post" class="form-grid">
+<input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
         <div class="field">
             <label>CURRENT PASSWORD</label>
             <input

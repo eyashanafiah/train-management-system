@@ -21,9 +21,7 @@ if (!function_exists('csrf_token')) {
 if (!function_exists('csrf_verify')) {
     function csrf_verify($token): bool
     {
-        return is_string($token)
-            && !empty($_SESSION['csrf'])
-            && hash_equals($_SESSION['csrf'], $token);
+        return is_string($token) && verify_csrf_token($token);
     }
 }
 

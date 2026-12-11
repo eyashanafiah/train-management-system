@@ -768,6 +768,7 @@ include __DIR__ . '/../includes/header.php';
                                 method="POST"
                                 class="repair-form"
                             >
+<input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
                                 <input
                                     type="hidden"
@@ -843,6 +844,7 @@ include __DIR__ . '/../includes/header.php';
                         <?php if ($issue['issue_status'] === 'Assigned'): ?>
 
                             <form method="POST" class="repair-form">
+<input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
                                 <input
                                     type="hidden"
@@ -867,6 +869,7 @@ include __DIR__ . '/../includes/header.php';
 
 
                             <form method="POST" class="repair-form">
+<input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
                                 <input
                                     type="hidden"
@@ -899,6 +902,7 @@ include __DIR__ . '/../includes/header.php';
                         <?php elseif ($issue['issue_status'] === 'In Progress'): ?>
 
                             <form method="POST" class="repair-form">
+<input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
                                 <input
                                     type="hidden"
