@@ -173,7 +173,7 @@ require __DIR__ . '/../includes/header.php';
     <div class="alert error" role="alert">Fix the highlighted fields and save again.</div>
 <?php endif; ?>
 
-<form id="assetForm" class="card" style="max-width: 850px;" method="post" action="create.php" novalidate>
+<form id="assetForm" class="card" method="post" action="create.php" novalidate>
     <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
 
     <fieldset class="form-section">
@@ -204,18 +204,18 @@ require __DIR__ . '/../includes/header.php';
                 </select>
                 <?= field_error($errors, 'line_name') ?>
             </div>
-            <div class="field">
+            <div class="field third">
                 <label for="chainage_km">CHAINAGE (KM)</label>
                 <input id="chainage_km" name="chainage_km" type="text" inputmode="decimal" required value="<?= e($old['chainage_km']) ?>"<?= invalid($errors, 'chainage_km') ?> aria-describedby="hint-km err-chainage_km">
                 <p class="hint" id="hint-km">Distance along the line, one decimal place.</p>
                 <?= field_error($errors, 'chainage_km') ?>
             </div>
-            <div class="field">
+            <div class="field third">
                 <label for="latitude">LATITUDE (OPTIONAL)</label>
                 <input id="latitude" name="latitude" type="text" inputmode="decimal" value="<?= e($old['latitude']) ?>"<?= invalid($errors, 'latitude') ?> aria-describedby="err-latitude">
                 <?= field_error($errors, 'latitude') ?>
             </div>
-            <div class="field">
+            <div class="field third">
                 <label for="longitude">LONGITUDE (OPTIONAL)</label>
                 <input id="longitude" name="longitude" type="text" inputmode="decimal" value="<?= e($old['longitude']) ?>"<?= invalid($errors, 'longitude') ?> aria-describedby="hint-gps err-longitude">
                 <p class="hint" id="hint-gps">Used to place the asset on the GIS map.</p>
