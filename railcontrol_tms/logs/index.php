@@ -5,6 +5,10 @@ require_once __DIR__ . '/../config/app.php';
 
 require_login();
 
+if ((current_user()['role'] ?? '') !== 'Administrator') {
+    http_response_code(403);
+    exit('Access denied. Only administrators can view dispatch logs.');
+}
 
 // Page configuration
 $pageTitle = 'Dispatch Logs';
