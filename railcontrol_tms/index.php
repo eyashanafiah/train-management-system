@@ -228,5 +228,15 @@ if (!empty($_SESSION['user_id'])) {
         </div>
     </section>
 
+    <section class="gallery-wrap" aria-label="System gallery">
+        <div class="gallery-grid">
+            <figure><img src="assets/img/train.svg" alt="Electric passenger train running on the main line" loading="lazy"><figcaption>Fleet</figcaption></figure>
+            <figure><img src="assets/img/station.svg" alt="Station platform with departure board" loading="lazy"><figcaption>Stations</figcaption></figure>
+            <figure><img src="assets/img/signal.svg" alt="Trackside signal showing a green aspect" loading="lazy"><figcaption>Signals</figcaption></figure>
+            <figure><img src="assets/img/control.svg" alt="Dispatcher control screen showing live train positions" loading="lazy"><figcaption>Control Centre</figcaption></figure>
+            <figure><img src="assets/img/maintenance.svg" alt="Track maintenance and inspection gear" loading="lazy"><figcaption>Maintenance</figcaption></figure>
+        </div>
+    </section>
+
 </body>
 </html>
