@@ -183,6 +183,14 @@ $rootPrefix = (
 
 
         <!-- Dispatch Logs -->
+        <?php if ((current_user()['role'] ?? '') === 'Administrator'): ?>
+
+        <a href="<?= $rootPrefix ?>logs/index.php"
+       class="<?= $activePage === 'logs' ? 'active' : '' ?>">
+        ▤ <span>Dispatch logs</span>
+        </a>
+
+        <?php endif; ?>
         <a
             class="nav-link <?= $activePage === 'logs' ? 'active' : '' ?>"
             href="<?= $rootPrefix ?>logs/index.php"
