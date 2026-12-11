@@ -12,7 +12,7 @@ if (!empty($_SESSION['user'])) {
 
 // ================= BRUTE-FORCE RATE LIMITING CONFIG =================
 $maxAttempts    = 5;    // Maximum consecutive failed attempts allowed
-$lockoutSeconds = 300;  // 5-minute cooldown lockout (300 seconds)
+$lockoutSeconds = 30;  // 30 seconds cooldown lockout (300 seconds)
 
 if (!isset($_SESSION['login_attempts'])) {
     $_SESSION['login_attempts'] = 0;
