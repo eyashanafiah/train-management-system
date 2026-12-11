@@ -3,14 +3,11 @@
 
 require_once __DIR__ . '/../config/app.php';
 
-
 // Page configuration
 $pageTitle = $pageTitle ?? 'Operations overview';
 $activePage = $activePage ?? '';
 
-
 // Determine the correct path prefix
-// for pages located inside subfolders
 $rootPrefix = (
     strpos($_SERVER['SCRIPT_NAME'], '/trains/') !== false ||
     strpos($_SERVER['SCRIPT_NAME'], '/stations/') !== false ||
@@ -33,7 +30,6 @@ $rootPrefix = (
 <html lang="en">
 
 <head>
-
     <meta charset="utf-8">
 
     <meta
@@ -41,16 +37,13 @@ $rootPrefix = (
         content="width=device-width, initial-scale=1"
     >
 
-    <title>
-        <?= e($pageTitle) ?> | RAILCONTROL
-    </title>
+    <title><?= e($pageTitle) ?> | RAILCONTROL</title>
 
     <!-- Main Stylesheet -->
     <link
         rel="stylesheet"
         href="<?= $rootPrefix ?>assets/css/style.css"
     >
-
 </head>
 
 <body>
@@ -65,19 +58,12 @@ $rootPrefix = (
             class="brand"
             href="<?= $rootPrefix ?>dashboard.php"
         >
-
-            <span class="brand-mark">
-                R
-            </span>
+            <span class="brand-mark">R</span>
 
             <span>
                 RAIL<span class="brand-light">CONTROL</span>
-
-                <small>
-                    OPERATIONS PLATFORM
-                </small>
+                <small>OPERATIONS PLATFORM</small>
             </span>
-
         </a>
 
 
@@ -85,7 +71,6 @@ $rootPrefix = (
         <div class="nav-label">
             WORKSPACE
         </div>
-
 
         <!-- Dashboard -->
         <a
@@ -101,7 +86,6 @@ $rootPrefix = (
             RAILWAY OPERATIONS
         </div>
 
-
         <!-- Train Management -->
         <a
             class="nav-link <?= $activePage === 'trains' ? 'active' : '' ?>"
@@ -109,7 +93,6 @@ $rootPrefix = (
         >
             🚆 <span>Train management</span>
         </a>
-
 
         <!-- Station Management -->
         <a
@@ -119,7 +102,6 @@ $rootPrefix = (
             ▤ <span>Stations</span>
         </a>
 
-
         <!-- Route Management -->
         <a
             class="nav-link <?= $activePage === 'routes' ? 'active' : '' ?>"
@@ -127,7 +109,6 @@ $rootPrefix = (
         >
             ⌁ <span>Routes</span>
         </a>
-
 
         <!-- Schedule Management -->
         <a
@@ -137,7 +118,6 @@ $rootPrefix = (
             ▦ <span>Schedules</span>
         </a>
 
-
         <!-- Train Tracking -->
         <a
             class="nav-link <?= $activePage === 'tracking' ? 'active' : '' ?>"
@@ -145,7 +125,6 @@ $rootPrefix = (
         >
             ⌖ <span>Train tracking</span>
         </a>
-
 
         <!-- Signal Control -->
         <a
@@ -161,7 +140,6 @@ $rootPrefix = (
             RESOURCES & CONTROL
         </div>
 
-
         <!-- Crew Management -->
         <a
             class="nav-link <?= $activePage === 'crews' ? 'active' : '' ?>"
@@ -169,7 +147,6 @@ $rootPrefix = (
         >
             ♙ <span>Crew management</span>
         </a>
-
 
         <!-- Infrastructure Assets -->
         <a
@@ -179,13 +156,29 @@ $rootPrefix = (
             🏗 <span>Infrastructure assets</span>
         </a>
 
-
         <!-- Maintenance Management -->
         <a
             class="nav-link <?= $activePage === 'maintenance' ? 'active' : '' ?>"
             href="<?= $rootPrefix ?>maintenance/index.php"
         >
             ⚒ <span>Maintenance</span>
+        </a>
+
+
+        <!-- Member 6: Defect Management -->
+        <a
+            class="nav-link <?= $activePage === 'defects' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>maintenance/defects_management.php"
+        >
+            ⚠ <span>Defect Management</span>
+        </a>
+
+        <!-- Member 6: Repair Dispatch and Completion Sign-off -->
+        <a
+            class="nav-link <?= $activePage === 'repair_signoff' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>maintenance/defect_repair_signoff.php"
+        >
+            ✓ <span>Repair Dispatch & Sign-off</span>
         </a>
 
 
@@ -197,7 +190,6 @@ $rootPrefix = (
             ≡ <span>Dispatch logs</span>
         </a>
 
-
         <!-- Reports and Analytics -->
         <a
             class="nav-link <?= $activePage === 'reports' ? 'active' : '' ?>"
@@ -206,12 +198,13 @@ $rootPrefix = (
             ▥ <span>Reports</span>
         </a>
 
-        <!-- My Profile (Semua Staf) -->
+
+        <!-- My Profile (All Staff) -->
         <a
             class="nav-link <?= $activePage === 'profile' ? 'active' : '' ?>"
             href="<?= $rootPrefix ?>users/profile.php"
         >
-            ⚙ <span>My profile</span>
+            ♙ <span>My profile</span>
         </a>
 
 
@@ -239,10 +232,8 @@ $rootPrefix = (
                     <?= e(strtoupper(substr(current_user()['full_name'] ?? 'U', 0, 1))) ?>
                 </div>
 
-
                 <!-- User Name and Role -->
                 <div>
-
                     <b>
                         <?= e(current_user()['full_name'] ?? 'User') ?>
                     </b>
@@ -250,11 +241,9 @@ $rootPrefix = (
                     <small>
                         <?= e(current_user()['role'] ?? '') ?>
                     </small>
-
                 </div>
 
             </div>
-
 
             <!-- Logout Link -->
             <a
@@ -283,10 +272,8 @@ $rootPrefix = (
                 ☰
             </button>
 
-
             <!-- Page Title -->
             <div>
-
                 <span class="eyebrow">
                     RAILWAY CONTROL CENTRE
                 </span>
@@ -294,9 +281,7 @@ $rootPrefix = (
                 <h1>
                     <?= e($pageTitle) ?>
                 </h1>
-
             </div>
-
 
             <!-- System Status and Current User -->
             <div class="topbar-right">
@@ -306,7 +291,6 @@ $rootPrefix = (
                     <i></i> SYSTEM ONLINE
                 </span>
 
-
                 <!-- Logged-in User Name -->
                 <span class="top-user">
                     <?= e(current_user()['full_name'] ?? '') ?>
@@ -315,7 +299,6 @@ $rootPrefix = (
             </div>
 
         </header>
-
 
         <!-- Page Content Container -->
         <div class="content">
