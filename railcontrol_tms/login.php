@@ -10,9 +10,23 @@ if (!empty($_SESSION['user'])) {
 }
 
 
-// Initialize error message and sticky username
-$error = '';
+// ================= BRUTE-FORCE RATE LIMITING CONFIG =================
+$maxAttempts    = 5;    // Maximum consecutive failed attempts allowed
+$lockoutSeconds = 300;  // 5-minute cooldown lockout (300 seconds)
+
+if (!isset($_SESSION['login_attempts'])) {
+    $_SESSION['login_attempts'] = 0;
+    $_SESSION['login_lockout_until'] = 0;
+}
+
+$error    = '';
 $username = '';
+$now      = time();
+$isLocked = ($_SESSION['login_lockout_until'] > $now);
+
+
+// Pre-computed dummy bcrypt hash to prevent timing-based username enumeration
+$dummyHash = '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
 
 
 // Handle login form submission
@@ -20,55 +34,93 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
+    $clientIp = $_SERVER['REMOTE_ADDR'] ?? 'UNKNOWN';
 
+    // 1. Check Brute-Force Lockout Status
+    if ($isLocked) {
+        $remaining = $_SESSION['login_lockout_until'] - $now;
+        $mins = ceil($remaining / 60);
+        $error = "Too many failed attempts. Sign-in is locked for {$mins} minute(s).";
+    }
+    // 2. Verify Anti-CSRF Synchronizer Token (from config/app.php)
+    elseif (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
+        $error = 'Invalid or expired security token. Please refresh and try again.';
+        log_event($pdo, 'Security Alert', "CSRF token validation failed from IP {$clientIp}.");
+    }
+    // 3. Input Validation
+    elseif ($username === '' || $password === '' || strlen($username) > 100) {
+        $error = 'Please enter a valid username and password.';
+    }
+    // 4. Authenticate Credentials (Prepared Statement + Timing-Safe Verification)
+    else {
+        $stmt = $pdo->prepare("
+            SELECT *
+            FROM users
+            WHERE username = ?
+            AND status = 'Active'
+            LIMIT 1
+        ");
+        $stmt->execute([$username]);
+        $user = $stmt->fetch();
 
-    // Find active user account
-    $stmt = $pdo->prepare("
-        SELECT *
-        FROM users
-        WHERE username = ?
-        AND status = 'Active'
-        LIMIT 1
-    ");
+        // Always execute password_verify() even if user does not exist (prevents timing attack)
+        $hashToCheck   = $user ? $user['password_hash'] : $dummyHash;
+        $passwordValid = password_verify($password, $hashToCheck);
 
-    $stmt->execute([$username]);
+        if ($user && $passwordValid) {
 
-    $user = $stmt->fetch();
+            // Reset brute-force counters on valid login
+            $_SESSION['login_attempts'] = 0;
+            $_SESSION['login_lockout_until'] = 0;
 
+            // Regenerate session ID & rotate CSRF token (prevents Session Fixation)
+            session_regenerate_id(true);
+            unset($_SESSION['csrf_token']);
 
-    // Verify username and password
-    if ($user && password_verify($password, $user['password_hash'])) {
+            // Store authenticated operator profile in session
+            $_SESSION['user'] = [
+                'id'        => $user['id'],
+                'full_name' => $user['full_name'],
+                'username'  => $user['username'],
+                'role'      => $user['role']
+            ];
 
-        // Regenerate session ID for security
-        session_regenerate_id(true);
+            // Record successful authentication in dispatch_logs
+            log_event(
+                $pdo,
+                'Login',
+                "User {$username} signed in from IP {$clientIp}."
+            );
 
+            header('Location: dashboard.php');
+            exit;
 
-        // Store user information in session
-        $_SESSION['user'] = [
-            'id'        => $user['id'],
-            'full_name' => $user['full_name'],
-            'username'  => $user['username'],
-            'role'      => $user['role']
-        ];
+        } else {
 
+            // Increment failed login counter
+            $_SESSION['login_attempts']++;
 
-        // Record login activity
-        log_event(
-            $pdo,
-            'Login',
-            'User ' . $username . ' signed in.'
-        );
+            if ($_SESSION['login_attempts'] >= $maxAttempts) {
+                $_SESSION['login_lockout_until'] = $now + $lockoutSeconds;
+                $isLocked = true;
+                $error = 'Maximum login attempts exceeded. Sign-in locked for 5 minutes.';
 
+                log_event(
+                    $pdo,
+                    'Security Lockout',
+                    "Brute-force threshold reached for username '{$username}' from IP {$clientIp}."
+                );
+            } else {
+                $attemptsLeft = $maxAttempts - $_SESSION['login_attempts'];
+                $error = "Username or password is incorrect. ({$attemptsLeft} attempt(s) remaining)";
 
-        // Redirect to dashboard
-        header('Location: dashboard.php');
-        exit;
-
-    } else {
-
-        // Display login error
-        $error = 'Username or password is incorrect.';
-
+                log_event(
+                    $pdo,
+                    'Failed Login',
+                    "Failed sign-in attempt for username '{$username}' from IP {$clientIp}."
+                );
+            }
+        }
     }
 }
 
@@ -133,7 +185,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <a href="index.php">&larr; Back to Home</a>
             </div>
 
-            <form class="login-box rc-login-box" method="post" autocomplete="on">
+            <form class="login-box rc-login-box" method="post" autocomplete="off">
+
+                <!-- Anti-CSRF Synchronizer Token -->
+                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
                 <span class="eyebrow">
                     RAILWAY OPERATIONS PLATFORM
@@ -149,7 +204,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </p>
 
 
-                <!-- Login Error Message -->
+                <!-- Login / Security Error Message -->
                 <?php if ($error): ?>
 
                     <div class="alert">
@@ -177,8 +232,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             name="username"
                             value="<?= e($username) ?>"
                             required
+                            maxlength="100"
                             autocomplete="username"
                             placeholder="Enter your username"
+                            <?= $isLocked ? 'disabled' : '' ?>
                         >
                     </div>
 
@@ -204,6 +261,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             required
                             autocomplete="current-password"
                             placeholder="Enter your password"
+                            <?= $isLocked ? 'disabled' : '' ?>
                         >
                         <button
                             type="button"
@@ -211,6 +269,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             id="rcTogglePass"
                             aria-label="Show or hide password"
                             title="Show password"
+                            <?= $isLocked ? 'disabled' : '' ?>
                         >
                             <svg id="rcEyeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
@@ -223,8 +282,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
                 <!-- Theme-Matched Sign In Button -->
-                <button type="submit" class="rc-login-submit">
-                    Sign in to workspace
+                <button type="submit" class="rc-login-submit" <?= $isLocked ? 'disabled' : '' ?>>
+                    <?= $isLocked ? 'Sign-in Temporarily Locked' : 'Sign in to workspace &rarr;' ?>
                 </button>
 
             </form>
