@@ -1,3 +1,4 @@
+
 <?php
 
 require_once __DIR__ . '/../config/app.php';
@@ -5,10 +6,6 @@ require_once __DIR__ . '/../config/app.php';
 // Page configuration
 $pageTitle = $pageTitle ?? 'Operations overview';
 $activePage = $activePage ?? '';
-
-// Current user information
-$user = current_user();
-$isAdmin = ($user['role'] ?? '') === 'Administrator';
 
 // Determine the correct path prefix
 $rootPrefix = (
@@ -34,11 +31,19 @@ $rootPrefix = (
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
 
     <title><?= e($pageTitle) ?> | RAILCONTROL</title>
 
-    <link rel="stylesheet" href="<?= $rootPrefix ?>assets/css/style.css">
+    <!-- Main Stylesheet -->
+    <link
+        rel="stylesheet"
+        href="<?= $rootPrefix ?>assets/css/style.css"
+    >
 </head>
 
 <body>
@@ -49,7 +54,10 @@ $rootPrefix = (
     <aside class="sidebar" id="sidebar">
 
         <!-- Website Branding -->
-        <a class="brand" href="<?= $rootPrefix ?>dashboard.php">
+        <a
+            class="brand"
+            href="<?= $rootPrefix ?>dashboard.php"
+        >
             <span class="brand-mark">R</span>
 
             <span>
@@ -58,136 +66,206 @@ $rootPrefix = (
             </span>
         </a>
 
-        <!-- Workspace -->
-        <div class="nav-label">WORKSPACE</div>
 
-        <a class="nav-link <?= $activePage === 'dashboard' ? 'active' : '' ?>"
-           href="<?= $rootPrefix ?>dashboard.php">
+        <!-- Workspace Navigation -->
+        <div class="nav-label">
+            WORKSPACE
+        </div>
+
+        <!-- Dashboard -->
+        <a
+            class="nav-link <?= $activePage === 'dashboard' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>dashboard.php"
+        >
             ▦ <span>Dashboard</span>
         </a>
 
-        <!-- Railway Operations -->
-        <div class="nav-label">RAILWAY OPERATIONS</div>
 
-        <a class="nav-link <?= $activePage === 'trains' ? 'active' : '' ?>"
-           href="<?= $rootPrefix ?>trains/index.php">
+        <!-- Railway Operations Navigation -->
+        <div class="nav-label">
+            RAILWAY OPERATIONS
+        </div>
+
+        <!-- Train Management -->
+        <a
+            class="nav-link <?= $activePage === 'trains' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>trains/index.php"
+        >
             🚆 <span>Train management</span>
         </a>
 
-        <a class="nav-link <?= $activePage === 'stations' ? 'active' : '' ?>"
-           href="<?= $rootPrefix ?>stations/index.php">
+        <!-- Station Management -->
+        <a
+            class="nav-link <?= $activePage === 'stations' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>stations/index.php"
+        >
             ▤ <span>Stations</span>
         </a>
 
-        <a class="nav-link <?= $activePage === 'routes' ? 'active' : '' ?>"
-           href="<?= $rootPrefix ?>routes/index.php">
+        <!-- Member 7: GIS Mapping and Work Zones -->
+        <a
+            class="nav-link <?= $activePage === 'gis' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>gis_map.php"
+        >
+            🗺 <span>GIS Mapping &amp; Work Zones</span>
+        </a>
+
+        <!-- Route Management -->
+        <a
+            class="nav-link <?= $activePage === 'routes' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>routes/index.php"
+        >
             ⌁ <span>Routes</span>
         </a>
 
-        <a class="nav-link <?= $activePage === 'schedules' ? 'active' : '' ?>"
-           href="<?= $rootPrefix ?>schedules/index.php">
+        <!-- Schedule Management -->
+        <a
+            class="nav-link <?= $activePage === 'schedules' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>schedules/index.php"
+        >
             ▦ <span>Schedules</span>
         </a>
 
-        <a class="nav-link <?= $activePage === 'tracking' ? 'active' : '' ?>"
-           href="<?= $rootPrefix ?>tracking/index.php">
+        <!-- Train Tracking -->
+        <a
+            class="nav-link <?= $activePage === 'tracking' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>tracking/index.php"
+        >
             ⌖ <span>Train tracking</span>
         </a>
 
-        <a class="nav-link <?= $activePage === 'signals' ? 'active' : '' ?>"
-           href="<?= $rootPrefix ?>signals/index.php">
+        <!-- Signal Control -->
+        <a
+            class="nav-link <?= $activePage === 'signals' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>signals/index.php"
+        >
             ◉ <span>Signal control</span>
         </a>
 
-        <!-- Resources and Control -->
-        <div class="nav-label">RESOURCES & CONTROL</div>
 
-        <a class="nav-link <?= $activePage === 'crews' ? 'active' : '' ?>"
-           href="<?= $rootPrefix ?>crews/index.php">
+        <!-- Resources and Control Navigation -->
+        <div class="nav-label">
+            RESOURCES & CONTROL
+        </div>
+
+        <!-- Crew Management -->
+        <a
+            class="nav-link <?= $activePage === 'crews' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>crews/index.php"
+        >
             ♙ <span>Crew management</span>
         </a>
 
-        <a class="nav-link <?= $activePage === 'assets' ? 'active' : '' ?>"
-           href="<?= $rootPrefix ?>assets/index.php">
+        <!-- Infrastructure Assets -->
+        <a
+            class="nav-link <?= $activePage === 'assets' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>assets/index.php"
+        >
             🏗 <span>Infrastructure assets</span>
         </a>
 
-        <a class="nav-link <?= $activePage === 'maintenance' ? 'active' : '' ?>"
-           href="<?= $rootPrefix ?>maintenance/index.php">
+        <!-- Maintenance Management -->
+        <a
+            class="nav-link <?= $activePage === 'maintenance' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>maintenance/index.php"
+        >
             ⚒ <span>Maintenance</span>
         </a>
 
-        <!-- Defect Management -->
-        <a class="nav-link <?= $activePage === 'defects' ? 'active' : '' ?>"
-           href="<?= $rootPrefix ?>maintenance/defects_management.php">
+
+        <!-- Member 6: Defect Management -->
+        <a
+            class="nav-link <?= $activePage === 'defects' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>maintenance/defects_management.php"
+        >
             ⚠ <span>Defect Management</span>
         </a>
 
-        <!-- Repair Dispatch and Sign-off -->
-        <a class="nav-link <?= $activePage === 'repair_signoff' ? 'active' : '' ?>"
-           href="<?= $rootPrefix ?>maintenance/defect_repair_signoff.php">
+        <!-- Member 6: Repair Dispatch and Completion Sign-off -->
+        <a
+            class="nav-link <?= $activePage === 'repair_signoff' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>maintenance/defect_repair_signoff.php"
+        >
             ✓ <span>Repair Dispatch & Sign-off</span>
         </a>
 
-        <!-- Dispatch Logs: Administrator Only -->
-        <?php if ($isAdmin): ?>
 
-            <a class="nav-link <?= $activePage === 'logs' ? 'active' : '' ?>"
-               href="<?= $rootPrefix ?>logs/index.php">
-                ≡ <span>Dispatch logs</span>
-            </a>
+        <!-- Dispatch Logs -->
+        <a
+            class="nav-link <?= $activePage === 'logs' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>logs/index.php"
+        >
+            ≡ <span>Dispatch logs</span>
+        </a>
 
-        <?php endif; ?>
+        <!-- Member 7: Maintenance Reports and Analytics -->
+        <a
+            class="nav-link <?= $activePage === 'reports_analytics' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>reports_analytics.php"
+        >
+            📊 <span>Reports &amp; Analytics</span>
+        </a>
 
-        <!-- Reports -->
-        <a class="nav-link <?= $activePage === 'reports' ? 'active' : '' ?>"
-           href="<?= $rootPrefix ?>reports/index.php">
+        <!-- Reports and Analytics -->
+        <a
+            class="nav-link <?= $activePage === 'reports' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>reports/index.php"
+        >
             ▥ <span>Reports</span>
         </a>
 
-        <!-- Account Navigation -->
-        <div class="nav-label" style="
-            border-top: 1px solid rgba(255,255,255,.12);
-            padding-top: 14px;
-            margin-top: 12px;
-        ">
-            ACCOUNT
-        </div>
 
-        <!-- My Profile: All Staff -->
-        <a class="nav-link <?= $activePage === 'profile' ? 'active' : '' ?>"
-           href="<?= $rootPrefix ?>users/profile.php">
+        <!-- My Profile (All Staff) -->
+        <a
+            class="nav-link <?= $activePage === 'profile' ? 'active' : '' ?>"
+            href="<?= $rootPrefix ?>users/profile.php"
+        >
             ♙ <span>My profile</span>
         </a>
 
-        <!-- User Management: Administrator Only -->
-        <?php if ($isAdmin): ?>
 
-            <a class="nav-link <?= $activePage === 'users' ? 'active' : '' ?>"
-               href="<?= $rootPrefix ?>users/index.php">
+        <!-- Administrator Only: User Management -->
+        <?php if ((current_user()['role'] ?? '') === 'Administrator'): ?>
+
+            <a
+                class="nav-link <?= $activePage === 'users' ? 'active' : '' ?>"
+                href="<?= $rootPrefix ?>users/index.php"
+            >
                 ♙ <span>User management</span>
             </a>
 
         <?php endif; ?>
 
-        <!-- Sidebar Bottom -->
+
+        <!-- Sidebar Bottom Section -->
         <div class="sidebar-bottom">
 
+            <!-- Current User Information -->
             <div class="user-chip">
 
+                <!-- User Avatar -->
                 <div class="avatar">
-                    <?= e(strtoupper(substr($user['full_name'] ?? 'U', 0, 1))) ?>
+                    <?= e(strtoupper(substr(current_user()['full_name'] ?? 'U', 0, 1))) ?>
                 </div>
 
+                <!-- User Name and Role -->
                 <div>
-                    <b><?= e($user['full_name'] ?? 'User') ?></b>
-                    <small><?= e($user['role'] ?? '') ?></small>
+                    <b>
+                        <?= e(current_user()['full_name'] ?? 'User') ?>
+                    </b>
+
+                    <small>
+                        <?= e(current_user()['role'] ?? '') ?>
+                    </small>
                 </div>
 
             </div>
 
-            <a class="logout-link"
-               href="<?= $rootPrefix ?>logout.php">
+            <!-- Logout Link -->
+            <a
+                class="logout-link"
+                href="<?= $rootPrefix ?>logout.php"
+            >
                 Sign out ↗
             </a>
 
@@ -195,33 +273,43 @@ $rootPrefix = (
 
     </aside>
 
-    <!-- Main Content -->
+
+    <!-- Main Content Area -->
     <main class="main-area">
 
         <!-- Top Navigation Bar -->
         <header class="topbar">
 
-            <button class="menu-toggle"
-                    onclick="document.getElementById('sidebar').classList.toggle('open')">
+            <!-- Mobile Sidebar Toggle -->
+            <button
+                class="menu-toggle"
+                onclick="document.getElementById('sidebar').classList.toggle('open')"
+            >
                 ☰
             </button>
 
+            <!-- Page Title -->
             <div>
                 <span class="eyebrow">
                     RAILWAY CONTROL CENTRE
                 </span>
 
-                <h1><?= e($pageTitle) ?></h1>
+                <h1>
+                    <?= e($pageTitle) ?>
+                </h1>
             </div>
 
+            <!-- System Status and Current User -->
             <div class="topbar-right">
 
+                <!-- System Status -->
                 <span class="system-live">
                     <i></i> SYSTEM ONLINE
                 </span>
 
+                <!-- Logged-in User Name -->
                 <span class="top-user">
-                    <?= e($user['full_name'] ?? '') ?>
+                    <?= e(current_user()['full_name'] ?? '') ?>
                 </span>
 
             </div>

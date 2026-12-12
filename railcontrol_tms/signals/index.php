@@ -146,7 +146,6 @@ require __DIR__ . '/../includes/header.php';
                                 method="post"
                                 style="display:flex; gap:6px"
                             >
-<input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
                                 <!-- Signal ID -->
                                 <input

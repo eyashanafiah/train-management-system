@@ -154,11 +154,95 @@ body.welcome-fullscreen {
     margin-top: 10px;
 }
 
+/* Bottom Cards Section Matching Top Dark Navy Background */
+.bottom-cards-wrap {
+    max-width: 1180px;
+    width: 100%;
+    margin: auto;
+    padding: 32px 24px 42px;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.feature-card {
+    border-radius: 16px;
+    padding: 22px;
+    backdrop-filter: blur(10px);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.45);
+}
+
+.card-icon-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.feature-card h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #F8FAFC;
+}
+
+.feature-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #94A3B8;
+}
+
+/* Dark Navy Tinted Cards Harmonized with Top Hero */
+.card-teal {
+    background: linear-gradient(145deg, rgba(20, 184, 166, 0.14) 0%, rgba(21, 41, 62, 0.85) 100%);
+    border: 1px solid rgba(20, 184, 166, 0.35);
+}
+.card-teal .card-icon-box { background: rgba(20, 184, 166, 0.22); color: #5EEAD4; border: 1px solid rgba(94, 234, 212, 0.35); }
+.card-teal:hover { border-color: #14B8A6; }
+
+.card-sky {
+    background: linear-gradient(145deg, rgba(56, 189, 248, 0.13) 0%, rgba(21, 41, 62, 0.85) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+}
+.card-sky .card-icon-box { background: rgba(56, 189, 248, 0.2); color: #7DD3FC; border: 1px solid rgba(125, 211, 252, 0.35); }
+.card-sky:hover { border-color: #38BDF8; }
+
+.card-rose {
+    background: linear-gradient(145deg, rgba(244, 63, 94, 0.13) 0%, rgba(21, 41, 62, 0.85) 100%);
+    border: 1px solid rgba(244, 63, 94, 0.32);
+}
+.card-rose .card-icon-box { background: rgba(244, 63, 94, 0.2); color: #FDA4AF; border: 1px solid rgba(253, 164, 175, 0.35); }
+.card-rose:hover { border-color: #FB7185; }
+
+.card-amber {
+    background: linear-gradient(145deg, rgba(245, 158, 11, 0.13) 0%, rgba(21, 41, 62, 0.85) 100%);
+    border: 1px solid rgba(245, 158, 11, 0.32);
+}
+.card-amber .card-icon-box { background: rgba(245, 158, 11, 0.2); color: #FCD34D; border: 1px solid rgba(252, 211, 77, 0.35); }
+.card-amber:hover { border-color: #FBBF24; }
 
 @media (max-width: 960px) {
+    .feature-grid { grid-template-columns: repeat(2, 1fr); }
     .hero-copy h1 { font-size: 28px; }
 }
 
+@media (max-width: 560px) {
+    .feature-grid { grid-template-columns: 1fr; }
+}
 
 /* ================= DASHBOARD HERO CARD & ENHANCEMENTS ================= */
 
@@ -643,203 +727,14 @@ background: #0F1E2E ;
     .login-page {
         grid-template-columns: 1fr !important;
     }
+/* ================= MEMBER 7 - GIS MAP ================= */
+
+.gis-map {
+    height: 560px;
+    width: 100%;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    z-index: 1;
+    background: #e8eef2;
 }
-.form-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
-.form-grid .field{grid-column:span 3}
-.form-grid .field.third{grid-column:span 2}
-.form-grid .field.full{grid-column:1/-1}
-@media(max-width:760px){.form-grid{grid-template-columns:1fr}.form-grid .field,.form-grid .field.third{grid-column:auto}}
-
-.gallery-wrap{padding:40px 5vw;background:#0c1c2c}
-.gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;max-width:1300px;margin:0 auto}
-.gallery-grid figure{margin:0;background:#14283f;border-radius:12px;overflow:hidden}
-.gallery-grid img{display:block;width:100%;height:auto}
-.gallery-grid figcaption{color:#e2e8f0;font:600 13px "DM Sans",sans-serif;padding:10px 14px}
-
-/* ==========================================================================
-   DASHBOARD, LOGIN & INDEX RESPONSIVE FIXES (MOBILE, TABLET, DESKTOP)
-   Matches exact classes in dashboard.php, login.php, index.php & header.php
-   ========================================================================== */
-
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-}
-
-html,
-body {
-    max-width: 100%;
-    overflow-x: hidden;
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-}
-
-/* Prevent flex/grid children from forcing parent containers wider than viewport */
-.app,
-.shell,
-.layout,
-.workspace,
-.main,
-.main-content,
-.content,
-.container,
-.dashboard-grid,
-.card,
-.stats,
-.stat,
-.welcome-hero-card,
-.quick-grid,
-.table-wrap {
-    min-width: 0;
-    max-width: 100%;
-}
-
-/* ==========================================================================
-   TABLET BREAKPOINT (641px – 1024px)
-   ========================================================================== */
-@media (max-width: 1024px) {
-    /* Shared App Shell / Sidebar from includes/header.php */
-    .app,
-    .shell,
-    .layout,
-    .workspace {
-        display: flex !important;
-        flex-direction: column !important;
-        width: 100% !important;
-    }
-
-    .sidebar {
-        width: 100% !important;
-        min-width: 0 !important;
-        position: static !important;
-        height: auto !important;
-        padding: 14px 16px !important;
-    }
-
-    .sidebar nav,
-    .sidebar .nav {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        gap: 8px !important;
-    }
-
-    .sidebar nav a,
-    .sidebar .nav a {
-        flex: 1 1 auto;
-        justify-content: center;
-        padding: 8px 12px !important;
-        font-size: 13px !important;
-    }
-
-    .main,
-    .main-content,
-    .content,
-    .container {
-        width: 100% !important;
-        margin-left: 0 !important;
-        padding: 18px 16px !important;
-    }
-
-    /* Dashboard Welcome Hero */
-    .welcome-hero-card {
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        gap: 16px !important;
-        padding: 20px !important;
-    }
-
-    .welcome-hero-right {
-        width: 100% !important;
-        align-items: flex-start !important;
-        text-align: left !important;
-    }
-
-    /* Dashboard 4 KPI Stat Cards -> 2 columns on tablet */
-    .stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 14px !important;
-    }
-
-    /* Dashboard Main Split Grid -> 1 stacked column on tablet & mobile */
-    .dashboard-grid {
-        grid-template-columns: 1fr !important;
-        gap: 18px !important;
-    }
-}
-
-/* ==========================================================================
-   MOBILE BREAKPOINT (320px – 640px)
-   ========================================================================== */
-@media (max-width: 640px) {
-    .main,
-    .main-content,
-    .content,
-    .container {
-        padding: 12px !important;
-    }
-
-    /* Welcome Hero Card */
-    .welcome-hero-card {
-        padding: 16px !important;
-        border-radius: 14px !important;
-    }
-
-    .welcome-hero-user {
-        font-size: 20px !important;
-        word-break: break-word;
-    }
-
-    .hero-clock-digits {
-        font-size: 24px !important;
-    }
-
-    /* 4 KPI Stat Cards -> 1 single full-width column on mobile */
-    .stats {
-        grid-template-columns: 1fr !important;
-        gap: 10px !important;
-    }
-
-    .stat {
-        padding: 14px 16px !important;
-    }
-
-    .stat-value {
-        font-size: 26px !important;
-    }
-
-    /* Cards & Latest Train Schedules Table */
-    .dashboard-grid .card {
-        padding: 16px 14px !important;
-        border-radius: 14px !important;
-    }
-
-    .table-wrap {
-        width: 100% !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch;
-        display: block !important;
-    }
-
-    .table-wrap table {
-        min-width: 520px; /* Keeps columns legible while scrolling smoothly inside card */
-    }
-
-    /* Operations Watch Alert Box */
-    .watch-alert-box {
-        flex-wrap: wrap !important;
-        gap: 10px !important;
-        padding: 14px !important;
-    }
-
-    /* Quick Access 2x2 Grid -> 1 clean full-width column on mobile */
-    .quick-grid {
-        grid-template-columns: 1fr !important;
-        gap: 10px !important;
-    }
-
-    .quick-link {
-        width: 100% !important;
-        padding: 12px 14px !important;
-    }
 }

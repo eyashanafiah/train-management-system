@@ -121,11 +121,3 @@ function log_event(
         $description
     ]);
 }
-
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && basename($_SERVER['SCRIPT_NAME']) !== 'login.php') {
-    if (!verify_csrf_token($_POST['csrf_token'] ?? ($_POST['csrf'] ?? null))) {
-        http_response_code(403);
-        exit('Invalid or expired security token. Go back, reload the page and try again.');
-    }
-}

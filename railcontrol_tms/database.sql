@@ -195,34 +195,6 @@ CREATE TABLE IF NOT EXISTS inspections (
   CONSTRAINT fk_insp_user  FOREIGN KEY (inspector_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS inspection_schedules (
- id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
- inspection_code VARCHAR(20) NOT NULL UNIQUE,
- asset_id INT NOT NULL,
- vehicle_id INT NULL,
- purpose VARCHAR(150) NOT NULL,
- start_time DATETIME NOT NULL,
- end_time DATETIME NOT NULL,
- inspection_status ENUM('Scheduled','In Progress','Completed','Cancelled') NOT NULL DEFAULT 'Scheduled',
- FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE RESTRICT,
- FOREIGN KEY (vehicle_id) REFERENCES trains(id) ON DELETE RESTRICT,
- INDEX (start_time,end_time)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS crew_assignments (
- id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
- crew_id INT NOT NULL,
- inspection_schedule_id INT NOT NULL,
- assignment_role ENUM('Leader','Member') NOT NULL DEFAULT 'Member',
- assignment_status ENUM('Assigned','In Progress','Completed','Cancelled') NOT NULL DEFAULT 'Assigned',
- remarks VARCHAR(500) NOT NULL DEFAULT '',
- assigned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
- UNIQUE (crew_id,inspection_schedule_id),
- FOREIGN KEY (crew_id) REFERENCES crews(id) ON DELETE RESTRICT,
- FOREIGN KEY (inspection_schedule_id) REFERENCES inspection_schedules(id) ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
 INSERT INTO asset_types (name, prefix) VALUES
 ('Track','TRK'), ('Catenary','CAT'), ('Bridge','BRG'), ('Tunnel','TUN');
 
