@@ -161,8 +161,8 @@ require __DIR__ . '/../includes/header.php';
 
 <div class="page-intro">
     <div>
-        <h2>Log New Inspection</h2>
-        <p>Register a railway asset and record its first structural inspection.</p>
+        <h2>Register Asset</h2>
+        <p>Register a new railway asset together with its first structural inspection.</p>
     </div>
     <a class="btn btn-light" href="index.php">← Back to Assets</a>
 </div>
@@ -173,7 +173,7 @@ require __DIR__ . '/../includes/header.php';
     <div class="alert error" role="alert">Fix the highlighted fields and save again.</div>
 <?php endif; ?>
 
-<form id="assetForm" class="card" style="max-width: 850px;" method="post" action="create.php" novalidate>
+<form id="assetForm" class="card" style="max-width:none;width:100%" method="post" action="create.php" novalidate>
     <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
 
     <fieldset class="form-section">

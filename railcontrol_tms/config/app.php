@@ -102,6 +102,13 @@ function can_manage(): bool
 }
 
 
+// Check permission to log inspections (Inspectors may log, but not manage other records)
+function can_inspect(): bool
+{
+    return can_manage() || (current_user()['role'] ?? '') === 'Inspector';
+}
+
+
 // Record system & security activity in dispatch_logs
 function log_event(
     PDO $pdo,
