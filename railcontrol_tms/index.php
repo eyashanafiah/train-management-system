@@ -199,31 +199,42 @@ if (!empty($_SESSION['user_id'])) {
         </div>
     </section>
 
-    <!-- Bottom 4 Harmonized Dark-Navy Cards -->
-    <section class="bottom-cards-wrap">
+   <!-- Bottom Unified 5-Card Illustrated Module Gallery -->
+    <section class="bottom-cards-wrap" aria-label="Platform Capabilities">
         <div class="feature-grid">
             <div class="feature-card card-teal">
-                <div class="card-icon-box">&#9783;</div>
-                <h3>Asset monitoring</h3>
-                <p>Tracks, catenary, bridges and tunnels with live condition ratings and structural logs.</p>
+                <div class="card-illustration-wrap">
+                    <img src="assets/img/train.svg" alt="Fleet and rolling stock monitoring illustration" style="width: 100%; height: 96px; object-fit: contain; display: block;">
+                </div>
+                <h3>Fleet &amp; Asset Monitoring</h3>
             </div>
 
             <div class="feature-card card-sky">
-                <div class="card-icon-box">&#128197;</div>
-                <h3>Inspection scheduling</h3>
-                <p>Assign recording vehicles, trains, and engineering crews to active corridor segments.</p>
-            </div>
-
-            <div class="feature-card card-rose">
-                <div class="card-icon-box">&#9888;</div>
-                <h3>Defect lifecycle</h3>
-                <p>From field detection and severity risk grading to verified repair sign-off.</p>
+                <div class="card-illustration-wrap">
+                    <img src="assets/img/station.svg" alt="Stations and inspection scheduling illustration" style="width: 100%; height: 96px; object-fit: contain; display: block;">
+                </div>
+                <h3>Stations &amp; Scheduling</h3>
             </div>
 
             <div class="feature-card card-amber">
-                <div class="card-icon-box">&#9673;</div>
-                <h3>GIS mapping &amp; tracking</h3>
-                <p>Live train positions, signal controls, and active maintenance work zones on one map.</p>
+                <div class="card-illustration-wrap">
+                    <img src="assets/img/signal.svg" alt="Railway signals and interlocking illustration" style="width: 100%; height: 96px; object-fit: contain; display: block;">
+                </div>
+                <h3>Signals &amp; Interlocking</h3>
+            </div>
+
+            <div class="feature-card card-teal">
+                <div class="card-illustration-wrap">
+                    <img src="assets/img/control.svg" alt="Control centre and live train tracking illustration" style="width: 100%; height: 96px; object-fit: contain; display: block;">
+                </div>
+                <h3>Control Centre &amp; Tracking</h3>
+            </div>
+
+            <div class="feature-card card-rose">
+                <div class="card-illustration-wrap">
+                    <img src="assets/img/maintenance.svg" alt="Track maintenance and defect lifecycle illustration" style="width: 100%; height: 96px; object-fit: contain; display: block;">
+                </div>
+                <h3>Maintenance &amp; Defect Lifecycle</h3>
             </div>
         </div>
     </section>
