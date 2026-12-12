@@ -120,9 +120,14 @@ require __DIR__ . '/../includes/header.php';
         <h2>Infrastructure Assets</h2>
         <p>Tracks, overhead catenary lines, bridges and tunnels under monitoring.</p>
     </div>
-    <?php if (can_manage()): ?>
-        <a class="btn btn-primary" href="create.php">＋ Log New Inspection</a>
-    <?php endif; ?>
+    <div class="form-actions">
+        <?php if (can_manage()): ?>
+            <a class="btn btn-light" href="create.php">＋ Register Asset</a>
+        <?php endif; ?>
+        <?php if (can_inspect()): ?>
+            <a class="btn btn-primary" href="inspect.php">＋ Log New Inspection</a>
+        <?php endif; ?>
+    </div>
 </div>
 
 <?php if ($flash): ?>

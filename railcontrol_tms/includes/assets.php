@@ -21,9 +21,8 @@ if (!function_exists('csrf_token')) {
 if (!function_exists('csrf_verify')) {
     function csrf_verify($token): bool
     {
-        return is_string($token)
-            && !empty($_SESSION['csrf'])
-            && hash_equals($_SESSION['csrf'], $token);
+        // Use the same token store as csrf_token() in config/app.php
+        return is_string($token) && verify_csrf_token($token);
     }
 }
 
