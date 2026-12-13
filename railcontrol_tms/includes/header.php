@@ -107,6 +107,11 @@ $rootPrefix = (
             🏗 <span>Infrastructure assets</span>
         </a>
 
+        <a class="nav-link <?= $activePage === 'structural_logs' ? 'active' : '' ?>"
+           href="<?= $rootPrefix ?>assets/catenary_bridge_logs.php">
+            🌉 <span>Bridge, Tunnel & Catenary Logs</span>
+        </a>
+
         <a class="nav-link <?= $activePage === 'maintenance' ? 'active' : '' ?>"
            href="<?= $rootPrefix ?>maintenance/index.php">
             ⚒ <span>Maintenance</span>

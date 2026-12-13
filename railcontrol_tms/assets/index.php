@@ -120,12 +120,13 @@ require __DIR__ . '/../includes/header.php';
         <h2>Infrastructure Assets</h2>
         <p>Tracks, overhead catenary lines, bridges and tunnels under monitoring.</p>
     </div>
-    <?php if (can_manage() || (current_user()['role'] ?? '') === 'Inspector'): ?>
-        <span style="display:flex;gap:10px">
+    <span style="display:flex;gap:10px">
+        <a class="btn btn-light" href="catenary_bridge_logs.php">Bridge, Tunnel &amp; Catenary Logs</a>
+        <?php if (can_manage() || (current_user()['role'] ?? '') === 'Inspector'): ?>
             <a class="btn btn-light" href="create.php">＋ Register Asset</a>
             <a class="btn btn-primary" href="inspect.php">＋ Log New Inspection</a>
-        </span>
-    <?php endif; ?>
+        <?php endif; ?>
+    </span>
 </div>
 
 <?php if ($flash): ?>
@@ -230,7 +231,7 @@ require __DIR__ . '/../includes/header.php';
                         elseif ($a['condition_status'] === 'Poor') { $badgeClass = 'badge-red'; }
                     ?>
                     <tr>
-                        <td><b><?= e($a['asset_code']) ?></b></td>
+                        <td><a href="asset_detail.php?id=<?= (int)$a['id'] ?>"><b><?= e($a['asset_code']) ?></b></a></td>
                         <td><?= e($a['name']) ?></td>
                         <td><?= e($a['type_name']) ?></td>
                         <td><?= e($a['line_name']) ?></td>
