@@ -121,7 +121,10 @@ require __DIR__ . '/../includes/header.php';
         <p>Tracks, overhead catenary lines, bridges and tunnels under monitoring.</p>
     </div>
     <?php if (can_manage() || (current_user()['role'] ?? '') === 'Inspector'): ?>
-        <a class="btn btn-primary" href="create.php">＋ Log New Inspection</a>
+        <span style="display:flex;gap:10px">
+            <a class="btn btn-light" href="create.php">＋ Register Asset</a>
+            <a class="btn btn-primary" href="create.php">＋ Log New Inspection</a>
+        </span>
     <?php endif; ?>
 </div>
 
