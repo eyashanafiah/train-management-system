@@ -24,7 +24,9 @@ $rootPrefix = (
     strpos($_SERVER['SCRIPT_NAME'], '/assets/') !== false ||
     strpos($_SERVER['SCRIPT_NAME'], '/logs/') !== false ||
     strpos($_SERVER['SCRIPT_NAME'], '/reports/') !== false ||
-    strpos($_SERVER['SCRIPT_NAME'], '/users/') !== false
+    strpos($_SERVER['SCRIPT_NAME'], '/users/') !== false ||
+    strpos($_SERVER['SCRIPT_NAME'], '/gis/') !== false ||
+    strpos($_SERVER['SCRIPT_NAME'], '/analytics/') !== false
 ) ? '../' : '';
 
 ?>
@@ -39,6 +41,9 @@ $rootPrefix = (
     <title><?= e($pageTitle) ?> | RAILCONTROL</title>
 
     <link rel="stylesheet" href="<?= $rootPrefix ?>assets/css/style.css">
+    <?php foreach (($extraStyles ?? []) as $href): ?>
+    <link rel="stylesheet" href="<?= (str_starts_with($href, 'http') ? e($href) : $rootPrefix . e($href)) ?>">
+    <?php endforeach; ?>
 </head>
 
 <body>
@@ -139,7 +144,19 @@ $rootPrefix = (
 
         <?php endif; ?>
 
-        <!-- Reports -->
+        <!-- Member 7: GIS Mapping -->
+        <a class="nav-link <?= $activePage === 'gis' ? 'active' : '' ?>"
+           href="<?= $rootPrefix ?>gis/index.php">
+            🗺 <span>GIS Mapping & Work Zones</span>
+        </a>
+
+        <!-- Member 7: Maintenance Analytics -->
+        <a class="nav-link <?= $activePage === 'analytics' ? 'active' : '' ?>"
+           href="<?= $rootPrefix ?>analytics/index.php">
+            📊 <span>Reports & Analytics</span>
+        </a>
+
+        <!-- Existing Reports -->
         <a class="nav-link <?= $activePage === 'reports' ? 'active' : '' ?>"
            href="<?= $rootPrefix ?>reports/index.php">
             ▥ <span>Reports</span>
