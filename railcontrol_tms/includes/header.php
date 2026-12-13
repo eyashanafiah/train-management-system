@@ -74,11 +74,6 @@ $rootPrefix = (
         <!-- Railway Operations -->
         <div class="nav-label">RAILWAY OPERATIONS</div>
 
-        <a class="nav-link <?= $activePage === 'trains' ? 'active' : '' ?>"
-           href="<?= $rootPrefix ?>trains/index.php">
-            🚆 <span>Train management</span>
-        </a>
-
         <a class="nav-link <?= $activePage === 'stations' ? 'active' : '' ?>"
            href="<?= $rootPrefix ?>stations/index.php">
             ▤ <span>Stations</span>
@@ -97,11 +92,6 @@ $rootPrefix = (
         <a class="nav-link <?= $activePage === 'tracking' ? 'active' : '' ?>"
            href="<?= $rootPrefix ?>tracking/index.php">
             ⌖ <span>Train tracking</span>
-        </a>
-
-        <a class="nav-link <?= $activePage === 'signals' ? 'active' : '' ?>"
-           href="<?= $rootPrefix ?>signals/index.php">
-            ◉ <span>Signal control</span>
         </a>
 
         <!-- Resources and Control -->
@@ -154,12 +144,6 @@ $rootPrefix = (
         <a class="nav-link <?= $activePage === 'analytics' ? 'active' : '' ?>"
            href="<?= $rootPrefix ?>analytics/index.php">
             📊 <span>Reports & Analytics</span>
-        </a>
-
-        <!-- Existing Reports -->
-        <a class="nav-link <?= $activePage === 'reports' ? 'active' : '' ?>"
-           href="<?= $rootPrefix ?>reports/index.php">
-            ▥ <span>Reports</span>
         </a>
 
         <!-- Account Navigation -->
