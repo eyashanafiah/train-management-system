@@ -52,7 +52,7 @@ $stmt = $pdo->prepare("
     LIMIT 1
 ");
 $stmt->execute([$userId]);
-$user = $stmt->fetch();
+$profile = $stmt->fetch();
 
 require __DIR__ . '/../includes/header.php';
 ?>
@@ -73,27 +73,27 @@ require __DIR__ . '/../includes/header.php';
         <table>
             <tr>
                 <th style="width: 220px;">Full Name</th>
-                <td><?= e($user['full_name']) ?></td>
+                <td><?= e($profile['full_name']) ?></td>
             </tr>
             <tr>
                 <th>Username</th>
-                <td><?= e($user['username']) ?></td>
+                <td><?= e($profile['username']) ?></td>
             </tr>
             <tr>
                 <th>Email</th>
-                <td><?= e($user['email'] ?: '—') ?></td>
+                <td><?= e($profile['email'] ?: '—') ?></td>
             </tr>
             <tr>
                 <th>Role</th>
-                <td><strong><?= e($user['role']) ?></strong></td>
+                <td><strong><?= e($profile['role']) ?></strong></td>
             </tr>
             <tr>
                 <th>Status</th>
-                <td><?= e($user['status']) ?></td>
+                <td><?= e($profile['status']) ?></td>
             </tr>
             <tr>
                 <th>Member Since</th>
-                <td><?= e($user['created_at']) ?></td>
+                <td><?= e($profile['created_at']) ?></td>
             </tr>
         </table>
     </div>
