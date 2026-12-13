@@ -1,26 +1,84 @@
-
 <?php
 
 require_once __DIR__ . '/../config/app.php';
 
 require_login();
 
-
-// Page configuration
 $pageTitle = 'Station Management';
 $activePage = 'stations';
 
-
-// Get current action and record ID
 $action = $_GET['action'] ?? 'list';
 $id = (int)($_GET['id'] ?? 0);
 $error = '';
 
+// Generate mnemonic station code from station name (e.g., Johor Bahru -> JB, Muar -> MU, Kelantan -> KEL)
+function generate_station_code(PDO $pdo, string $stationName): string {
+    $clean = preg_replace('/[^A-Za-z\s]/', '', trim($stationName));
+    $words = array_values(array_filter(explode(' ', $clean)));
+
+    if (count($words) >= 2) {
+        $base = '';
+        foreach ($words as $w) {
+            $base .= strtoupper($w[0]);
+        }
+        $base = substr($base, 0, 4);
+    } elseif (count($words) === 1) {
+        $len = strlen($words[0]) >= 6 ? 3 : 2;
+        $base = strtoupper(substr($words[0], 0, $len));
+    } else {
+        $base = 'STN';
+    }
+
+    $code = $base;
+    $suffix = 2;
+    $check = $pdo->prepare("SELECT COUNT(*) FROM stations WHERE station_code = ?");
+    while (true) {
+        $check->execute([$code]);
+        if ((int)$check->fetchColumn() === 0) {
+            break;
+        }
+        $code = $base . $suffix;
+        $suffix++;
+    }
+
+    return $code;
+}
+
+// Cascade station operational status changes to connected routes
+function sync_station_routes(PDO $pdo, int $stationId, string $stationStatus): void {
+    if ($stationStatus === 'Closed') {
+        $stmt = $pdo->prepare(
+            "UPDATE routes
+             SET status = 'Suspended'
+             WHERE origin_station_id = ? OR destination_station_id = ?"
+        );
+        $stmt->execute([$stationId, $stationId]);
+    } elseif ($stationStatus === 'Maintenance') {
+        $stmt = $pdo->prepare(
+            "UPDATE routes
+             SET status = 'Maintenance'
+             WHERE (origin_station_id = ? OR destination_station_id = ?)
+               AND status = 'Active'"
+        );
+        $stmt->execute([$stationId, $stationId]);
+    } elseif ($stationStatus === 'Active') {
+        // Restore routes to Active only if BOTH origin and destination stations are Active
+        $stmt = $pdo->prepare(
+            "UPDATE routes r
+             JOIN stations o ON r.origin_station_id = o.id
+             JOIN stations d ON r.destination_station_id = d.id
+             SET r.status = 'Active'
+             WHERE (r.origin_station_id = ? OR r.destination_station_id = ?)
+               AND o.status = 'Active'
+               AND d.status = 'Active'"
+        );
+        $stmt->execute([$stationId, $stationId]);
+    }
+}
 
 // Handle form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    // Check permission to manage records
     if (!can_manage()) {
         http_response_code(403);
         exit('You do not have permission to change records.');
@@ -30,112 +88,103 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     try {
 
-        // Delete station record
         if ($mode === 'delete') {
-
-            $stmt = $pdo->prepare(
-                "DELETE FROM stations WHERE id = ?"
+            $inUse = $pdo->prepare(
+                "SELECT COUNT(*) FROM routes
+                 WHERE origin_station_id = ? OR destination_station_id = ?"
             );
+            $inUse->execute([$id, $id]);
 
+            if ((int)$inUse->fetchColumn() > 0) {
+                $action = 'list';
+                throw new RuntimeException(
+                    'Cannot delete this station because it is assigned to one or more routes.'
+                );
+            }
+
+            $stmt = $pdo->prepare("DELETE FROM stations WHERE id = ?");
             $stmt->execute([$id]);
 
-            log_event(
-                $pdo,
-                'Delete',
-                'Deleted a station record.'
-            );
-
+            log_event($pdo, 'Delete', 'Deleted station ID ' . $id);
             header('Location: index.php');
             exit;
         }
 
-
-        // Collect and clean form data
-        $stationCode = trim((string)($_POST['station_code'] ?? ''));
         $stationName = trim((string)($_POST['station_name'] ?? ''));
         $city = trim((string)($_POST['city'] ?? ''));
-        $platformCount = trim((string)($_POST['platform_count'] ?? ''));
-        $status = trim((string)($_POST['status'] ?? ''));
+        $platformCount = (int)($_POST['platform_count'] ?? 0);
+        $status = trim((string)($_POST['status'] ?? 'Active'));
 
-        $values = [
-            $stationCode,
-            $stationName,
-            $city,
-            $platformCount,
-            $status
-        ];
+        if ($stationName === '' || $city === '') {
+            throw new RuntimeException('Station name and city/state are required.');
+        }
 
+        if ($platformCount < 1) {
+            throw new RuntimeException('Number of platforms must be at least 1.');
+        }
 
-        // Update existing station
+        if (!in_array($status, ['Active', 'Maintenance', 'Closed'], true)) {
+            throw new RuntimeException('Invalid station status selected.');
+        }
+
         if ($mode === 'update') {
-
-            $values[] = $id;
 
             $stmt = $pdo->prepare(
                 "UPDATE stations
-                 SET station_code = ?,
-                     station_name = ?,
+                 SET station_name = ?,
                      city = ?,
                      platform_count = ?,
                      status = ?
                  WHERE id = ?"
             );
+            $stmt->execute([$stationName, $city, $platformCount, $status, $id]);
 
-            $stmt->execute($values);
+            // Automatically update linked routes based on new station status
+            sync_station_routes($pdo, $id, $status);
 
-            log_event(
-                $pdo,
-                'Update',
-                'Updated a station record.'
-            );
+            log_event($pdo, 'Update', 'Updated station ID ' . $id . ' (' . $status . ')');
 
         } else {
 
-            // Create new station
+            $stationCode = generate_station_code($pdo, $stationName);
+
             $stmt = $pdo->prepare(
                 "INSERT INTO stations
                     (station_code, station_name, city, platform_count, status)
                  VALUES (?, ?, ?, ?, ?)"
             );
+            $stmt->execute([$stationCode, $stationName, $city, $platformCount, $status]);
 
-            $stmt->execute($values);
-
-            log_event(
-                $pdo,
-                'Create',
-                'Created a station record.'
-            );
+            log_event($pdo, 'Create', 'Created station ' . $stationCode);
         }
 
-
-        // Redirect after successful operation
         header('Location: index.php');
         exit;
 
+    } catch (RuntimeException $ex) {
+        $error = $ex->getMessage();
     } catch (Throwable $ex) {
-
-        $error = 'Unable to save this record. Check that the values are valid and unique.';
+        $error = 'Unable to save this record. Please check that the values are valid.';
     }
 }
 
-
-// Retrieve all station records
 $rows = $pdo->query(
-    "SELECT * FROM stations ORDER BY station_name"
+    "SELECT
+        s.*,
+        (
+            SELECT COUNT(*)
+            FROM routes r
+            WHERE r.origin_station_id = s.id
+               OR r.destination_station_id = s.id
+        ) AS route_count
+     FROM stations s
+     ORDER BY s.station_name"
 )->fetchAll();
 
-
-// Retrieve station details for editing
 $record = null;
-
 if ($action === 'edit' && $id) {
-
-    $stmt = $pdo->prepare(
-        "SELECT * FROM stations WHERE id = ?"
-    );
-
+    $stmt = $pdo->prepare("SELECT * FROM stations WHERE id = ?");
     $stmt->execute([$id]);
-
     $record = $stmt->fetch();
 
     if (!$record) {
@@ -143,300 +192,220 @@ if ($action === 'edit' && $id) {
     }
 }
 
-
-// Include page header
 require __DIR__ . '/../includes/header.php';
-
 ?>
 
-<!-- Page introduction -->
 <div class="page-intro">
-
     <div>
         <h2>Station Management</h2>
-        <p>Manage and maintain your railway operations records.</p>
+        <p>Manage railway stations, platforms, and operational readiness.</p>
     </div>
 
-    <?php if ($action === 'list' && can_manage()): ?>
-        <a class="btn btn-primary" href="?action=create">
-            ＋ Add new
+    <div style="display:flex;gap:8px">
+        <a class="btn btn-light" href="../routes/index.php">
+            Manage Routes →
         </a>
-    <?php endif; ?>
 
+        <?php if ($action === 'list' && can_manage()): ?>
+            <a class="btn btn-primary" href="?action=create">
+                ＋ Add new
+            </a>
+        <?php endif; ?>
+    </div>
 </div>
-
 
 <?php if ($action === 'create' || $action === 'edit'): ?>
 
-    <!-- Create / Edit Station Form -->
     <section class="card" style="max-width:850px">
-
         <h3 class="section-title">
-            <?= $action === 'edit' ? 'Edit record' : 'Create new record' ?>
+            <?= $action === 'edit' ? 'Edit Station' : 'Create New Station' ?>
         </h3>
 
         <?php if ($error): ?>
-            <div class="alert">
-                <?= e($error) ?>
-            </div>
+            <div class="alert"><?= e($error) ?></div>
         <?php endif; ?>
 
-
         <form method="post">
-<input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-
-            <input
-                type="hidden"
-                name="mode"
-                value="<?= $action === 'edit' ? 'update' : 'create' ?>"
-            >
+            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+            <input type="hidden" name="mode" value="<?= $action === 'edit' ? 'update' : 'create' ?>">
 
             <div class="form-grid">
 
-                <!-- Station Code -->
                 <div class="field">
-                    <label>STATION CODE</label>
-
+                    <label>STATION CODE (AUTO-GENERATED)</label>
                     <input
                         type="text"
-                        name="station_code"
-                        value="<?= e($record['station_code'] ?? '') ?>"
-                        required
+                        id="stationCodePreview"
+                        value="<?= e($record['station_code'] ?? 'Auto from name (e.g. JB, MU)') ?>"
+                        readonly
+                        style="background:#f3f6f9;color:#475569;font-weight:600"
                     >
                 </div>
 
-
-                <!-- Station Name -->
                 <div class="field">
                     <label>STATION NAME</label>
-
                     <input
                         type="text"
+                        id="stationNameInput"
                         name="station_name"
+                        placeholder="e.g., Johor Bahru"
                         value="<?= e($record['station_name'] ?? '') ?>"
+                        <?= $action === 'create' ? 'oninput="previewStationCode()"' : '' ?>
                         required
                     >
                 </div>
 
-
-                <!-- City / State -->
                 <div class="field">
                     <label>CITY / STATE</label>
-
                     <input
                         type="text"
                         name="city"
+                        placeholder="e.g., Johor"
                         value="<?= e($record['city'] ?? '') ?>"
                         required
                     >
                 </div>
 
-
-                <!-- Platform Count -->
                 <div class="field">
                     <label>NUMBER OF PLATFORMS</label>
-
                     <input
                         type="number"
+                        min="1"
                         name="platform_count"
-                        value="<?= e($record['platform_count'] ?? '') ?>"
+                        value="<?= e($record['platform_count'] ?? '1') ?>"
                         required
                     >
                 </div>
 
-
-                <!-- Station Status -->
                 <div class="field">
-                    <label>STATION STATUS</label>
-
+                    <label>STATION STATUS (AUTO-SYNCS LINKED ROUTES)</label>
                     <select name="status" required>
-
-                        <option
-                            value="Active"
-                            <?= (($record['status'] ?? '') === 'Active') ? 'selected' : '' ?>
-                        >
-                            Active
-                        </option>
-
-                        <option
-                            value="Maintenance"
-                            <?= (($record['status'] ?? '') === 'Maintenance') ? 'selected' : '' ?>
-                        >
-                            Maintenance
-                        </option>
-
-                        <option
-                            value="Closed"
-                            <?= (($record['status'] ?? '') === 'Closed') ? 'selected' : '' ?>
-                        >
-                            Closed
-                        </option>
-
+                        <?php foreach (['Active', 'Maintenance', 'Closed'] as $stOpt): ?>
+                            <option
+                                value="<?= $stOpt ?>"
+                                <?= (($record['status'] ?? 'Active') === $stOpt) ? 'selected' : '' ?>
+                            >
+                                <?= $stOpt ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
 
             </div>
 
-
-            <!-- Form Actions -->
             <div class="form-actions">
-
-                <button class="btn btn-primary">
-                    Save record
-                </button>
-
-                <a class="btn btn-light" href="index.php">
-                    Cancel
-                </a>
-
+                <button class="btn btn-primary">Save station</button>
+                <a class="btn btn-light" href="index.php">Cancel</a>
             </div>
-
         </form>
-
     </section>
-
 
 <?php else: ?>
 
-    <!-- Station Records Table -->
     <section class="card">
 
-        <div class="toolbar">
+        <?php if ($error): ?>
+            <div class="alert" style="margin-bottom:14px"><?= e($error) ?></div>
+        <?php endif; ?>
 
+        <div class="toolbar">
             <input
                 class="search"
                 id="tableSearch"
-                placeholder="Search records..."
+                placeholder="Search stations..."
                 oninput="filterTable()"
             >
-
         </div>
-
 
         <div class="table-wrap">
-
             <table id="dataTable">
-
-                <tr>
-                    <th>Code</th>
-                    <th>Station</th>
-                    <th>City / state</th>
-                    <th>Platforms</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-
-
-                <?php foreach ($rows as $row): ?>
-
+                <thead>
                     <tr>
-
-                        <td><?= e($row['station_code'] ?? '') ?></td>
-
-                        <td><?= e($row['station_name'] ?? '') ?></td>
-
-                        <td><?= e($row['city'] ?? '') ?></td>
-
-                        <td><?= e($row['platform_count'] ?? '') ?></td>
-
-                        <td><?= e($row['status'] ?? '') ?></td>
-
-
-                        <!-- Record Actions -->
-                        <td>
-
-                            <?php if (can_manage()): ?>
-
-                                <a
-                                    class="btn btn-light"
-                                    href="?action=edit&id=<?= (int)$row['id'] ?>"
-                                >
-                                    Edit
-                                </a>
-
-
-                                <form
-                                    method="post"
-                                    action="?action=delete&id=<?= (int)$row['id'] ?>"
-                                    style="display:inline"
-                                    onsubmit="return confirm('Delete this record?')"
-                                >
-<input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-
-                                    <input
-                                        type="hidden"
-                                        name="mode"
-                                        value="delete"
-                                    >
-
-                                    <button class="btn btn-danger">
-                                        Delete
-                                    </button>
-
-                                </form>
-
-                            <?php else: ?>
-
-                                <span class="badge">
-                                    View only
+                        <th>Code</th>
+                        <th>Station</th>
+                        <th>City / State</th>
+                        <th>Platforms</th>
+                        <th>Linked Routes</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($rows as $row): ?>
+                        <?php
+                        $stStatus = $row['status'] ?? 'Active';
+                        $badgeClass = $stStatus === 'Active'
+                            ? 'badge-green'
+                            : ($stStatus === 'Maintenance' ? 'badge-amber' : 'badge-red');
+                        ?>
+                        <tr>
+                            <td><b><?= e($row['station_code'] ?? '') ?></b></td>
+                            <td><?= e($row['station_name'] ?? '') ?></td>
+                            <td><?= e($row['city'] ?? '') ?></td>
+                            <td><?= (int)($row['platform_count'] ?? 0) ?></td>
+                            <td><?= (int)($row['route_count'] ?? 0) ?></td>
+                            <td>
+                                <span class="badge <?= $badgeClass ?>">
+                                    <?= e($stStatus) ?>
                                 </span>
+                            </td>
+                            <td>
+                                <?php if (can_manage()): ?>
+                                    <a class="btn btn-light" href="?action=edit&id=<?= (int)$row['id'] ?>">Edit</a>
+                                    <form
+                                        method="post"
+                                        action="?action=delete&id=<?= (int)$row['id'] ?>"
+                                        style="display:inline"
+                                        onsubmit="return confirm('Delete this station?')"
+                                    >
+                                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                                        <input type="hidden" name="mode" value="delete">
+                                        <button class="btn btn-danger">Delete</button>
+                                    </form>
+                                <?php else: ?>
+                                    <span class="badge">View only</span>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
 
-                            <?php endif; ?>
-
-                        </td>
-
-                    </tr>
-
-                <?php endforeach; ?>
-
-
-                <?php if (!$rows): ?>
-
-                    <tr>
-                        <td colspan="20" class="empty">
-                            No records available yet.
-                        </td>
-                    </tr>
-
-                <?php endif; ?>
-
+                    <?php if (!$rows): ?>
+                        <tr>
+                            <td colspan="7" class="empty">
+                                No stations available yet. Click "+ Add new" to create one.
+                            </td>
+                        </tr>
+                    <?php endif; ?>
+                </tbody>
             </table>
-
         </div>
-
     </section>
 
 <?php endif; ?>
 
-
-<!-- Table Search Function -->
 <script>
-
-function filterTable() {
-
-    let query = document
-        .getElementById('tableSearch')
-        .value
-        .toLowerCase();
-
-    document
-        .querySelectorAll('#dataTable tr:not(:first-child)')
-        .forEach(row => {
-
-            row.style.display = row.innerText
-                .toLowerCase()
-                .includes(query) ? '' : 'none';
-
-        });
-
+function previewStationCode() {
+    const raw = document.getElementById('stationNameInput').value.replace(/[^A-Za-z\s]/g, '').trim();
+    const preview = document.getElementById('stationCodePreview');
+    if (!raw) {
+        preview.value = 'Auto from name (e.g. JB, MU)';
+        return;
+    }
+    const words = raw.split(/\s+/).filter(Boolean);
+    if (words.length >= 2) {
+        preview.value = words.map(w => w[0].toUpperCase()).join('').slice(0, 4);
+    } else {
+        const len = words[0].length >= 6 ? 3 : 2;
+        preview.value = words[0].slice(0, len).toUpperCase();
+    }
 }
 
+function filterTable() {
+    const query = document.getElementById('tableSearch').value.toLowerCase();
+    document.querySelectorAll('#dataTable tbody tr').forEach(row => {
+        row.style.display = row.innerText.toLowerCase().includes(query) ? '' : 'none';
+    });
+}
 </script>
 
-
-<?php
-
-// Include page footer
-require __DIR__ . '/../includes/footer.php';
-
-?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>
