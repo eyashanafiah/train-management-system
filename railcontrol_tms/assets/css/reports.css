@@ -1,0 +1,204 @@
+
+/* ==========================================
+   RAILCONTROL - REPORTS MODULE
+   ========================================== */
+
+
+/* ==========================================
+   1. REPORT ACTION BUTTONS
+   ========================================== */
+
+.rc-report .report-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+
+/* ==========================================
+   2. REPORT GRID LAYOUT
+   ========================================== */
+
+.rc-report .report-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.rc-report .report-panel {
+    margin: 0;
+    min-width: 0;
+}
+
+
+/* ==========================================
+   3. REPORT DESCRIPTION AND NOTES
+   ========================================== */
+
+.rc-report .report-note {
+    font-size: 12px;
+    color: var(--muted, #748296);
+    line-height: 1.5;
+    margin: 0 0 14px;
+}
+
+.rc-report .stat-note {
+    margin-top: 8px;
+}
+
+
+/* ==========================================
+   4. REPORT BAR CHART LAYOUT
+   ========================================== */
+
+.rc-report .report-bar-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+    margin: 13px 0;
+    font-size: 12px;
+}
+
+/* Maintain consistent number alignment */
+
+.rc-report .report-bar-row strong {
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ==========================================
+   5. PROGRESS BAR STYLING
+   ========================================== */
+
+/* Progress bar background */
+
+.rc-report .report-track {
+    grid-column: 1 / -1;
+    background: #edf2f6;
+    border-radius: 6px;
+    height: 10px;
+    overflow: hidden;
+}
+
+/* Default progress bar colour */
+
+.rc-report .report-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: #397ca8;
+}
+
+
+/* ==========================================
+   6. REPORT STATUS COLOURS
+   ========================================== */
+
+/* Green - Positive or completed status */
+
+.rc-report .report-green {
+    background: #21976b;
+}
+
+/* Red - Critical or negative status */
+
+.rc-report .report-red {
+    background: #d9534f;
+}
+
+/* Amber - Warning or pending status */
+
+.rc-report .report-amber {
+    background: #e5a32c;
+}
+
+
+/* ==========================================
+   7. RESPONSIVE DESIGN
+   ========================================== */
+
+/* Mobile and small-screen layout */
+
+@media (max-width: 760px) {
+
+    /* Display reports in a single column */
+
+    .rc-report .report-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Stack page introduction and actions */
+
+    .rc-report .page-intro {
+        align-items: flex-start;
+        gap: 12px;
+        flex-direction: column;
+    }
+
+}
+
+
+/* ==========================================
+   8. PRINT REPORT STYLING
+   ========================================== */
+
+@media print {
+
+    /* Hide unnecessary interface elements */
+
+    .sidebar,
+    .topbar,
+    .footer,
+    .rc-report .report-filter,
+    .rc-report .report-actions {
+        display: none !important;
+    }
+
+
+    /* Remove main layout spacing */
+
+    .main-area {
+        margin: 0 !important;
+        min-height: 0;
+    }
+
+    .content {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+
+    /* Display report panels vertically */
+
+    .rc-report .report-grid {
+        display: block;
+    }
+
+
+    /* Prevent report cards from splitting across pages */
+
+    .rc-report .report-panel,
+    .rc-report .stat {
+        break-inside: avoid;
+        box-shadow: none;
+        margin-bottom: 12px;
+    }
+
+
+    /* Preserve progress bar colours when printing */
+
+    .rc-report .report-track,
+    .rc-report .report-fill {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+
+    /* Set a clean white background for printing */
+
+    body {
+        background: white !important;
+        overflow: visible !important;
+    }
+
+}
