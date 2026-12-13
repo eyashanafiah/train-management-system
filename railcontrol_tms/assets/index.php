@@ -123,7 +123,7 @@ require __DIR__ . '/../includes/header.php';
     <?php if (can_manage() || (current_user()['role'] ?? '') === 'Inspector'): ?>
         <span style="display:flex;gap:10px">
             <a class="btn btn-light" href="create.php">＋ Register Asset</a>
-            <a class="btn btn-primary" href="create.php">＋ Log New Inspection</a>
+            <a class="btn btn-primary" href="inspect.php">＋ Log New Inspection</a>
         </span>
     <?php endif; ?>
 </div>

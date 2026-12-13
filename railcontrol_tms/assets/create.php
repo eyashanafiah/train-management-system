@@ -161,8 +161,8 @@ require __DIR__ . '/../includes/header.php';
 
 <div class="page-intro">
     <div>
-        <h2>Log New Inspection</h2>
-        <p>Register a railway asset and record its first structural inspection.</p>
+        <h2>Register Asset</h2>
+        <p>Register a new railway asset together with its first structural inspection.</p>
     </div>
     <a class="btn btn-light" href="index.php">← Back to Assets</a>
 </div>
