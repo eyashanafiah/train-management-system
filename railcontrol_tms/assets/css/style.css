@@ -657,8 +657,8 @@ background: #0F1E2E ;
 .gallery-grid figcaption{color:#e2e8f0;font:600 13px "DM Sans",sans-serif;padding:10px 14px}
 
 /* ==========================================================================
-   DASHBOARD, LOGIN & INDEX RESPONSIVE FIXES (MOBILE, TABLET, DESKTOP)
-   Matches exact classes in dashboard.php, login.php, index.php & header.php
+   RESPONSIVE LAYER (TABLET <= 1024px, MOBILE <= 760px, SMALL <= 480px)
+   Desktop layout (> 1024px) is intentionally untouched.
    ========================================================================== */
 
 *,
@@ -675,15 +675,8 @@ body {
     text-size-adjust: 100%;
 }
 
-/* Prevent flex/grid children from forcing parent containers wider than viewport */
-.app,
-.shell,
-.layout,
-.workspace,
-.main,
-.main-content,
+/* Prevent flex/grid children from forcing parents wider than the viewport */
 .content,
-.container,
 .dashboard-grid,
 .card,
 .stats,
@@ -695,151 +688,446 @@ body {
     max-width: 100%;
 }
 
+img,
+svg,
+canvas,
+video {
+    max-width: 100%;
+}
+
+/* Sidebar backdrop (created by assets/js/app.js, only visible when open) */
+.sidebar-backdrop {
+    display: none;
+}
+
 /* ==========================================================================
-   TABLET BREAKPOINT (641px – 1024px)
+   TABLET  (<= 1024px)
+   Sidebar becomes an off-canvas drawer opened by the ☰ button.
    ========================================================================== */
 @media (max-width: 1024px) {
-    /* Shared App Shell / Sidebar from includes/header.php */
-    .app,
-    .shell,
-    .layout,
-    .workspace {
-        display: flex !important;
-        flex-direction: column !important;
-        width: 100% !important;
-    }
-
     .sidebar {
-        width: 100% !important;
-        min-width: 0 !important;
-        position: static !important;
-        height: auto !important;
-        padding: 14px 16px !important;
+        transform: translateX(-100%);
+        transition: transform .22s ease;
+        box-shadow: none;
+        z-index: 30;
     }
 
-    .sidebar nav,
-    .sidebar .nav {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        gap: 8px !important;
+    .sidebar.open {
+        transform: translateX(0);
+        box-shadow: 8px 0 30px rgba(8, 20, 34, .35);
     }
 
-    .sidebar nav a,
-    .sidebar .nav a {
-        flex: 1 1 auto;
-        justify-content: center;
-        padding: 8px 12px !important;
-        font-size: 13px !important;
+    .sidebar-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(8, 20, 34, .5);
+        z-index: 20;
     }
 
-    .main,
-    .main-content,
-    .content,
-    .container {
-        width: 100% !important;
-        margin-left: 0 !important;
-        padding: 18px 16px !important;
+    body.sidebar-open .sidebar-backdrop {
+        display: block;
     }
 
-    /* Dashboard Welcome Hero */
+    .main-area {
+        margin-left: 0;
+    }
+
+    .menu-toggle {
+        display: block;
+        border: 0;
+        background: #edf3f7;
+        color: var(--navy);
+        font-size: 18px;
+        line-height: 1;
+        padding: 9px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .topbar {
+        padding: 0 20px;
+    }
+
+    .content {
+        padding: 22px 20px;
+    }
+
+    .footer {
+        padding: 16px 20px;
+    }
+
+    /* Dashboard hero */
     .welcome-hero-card {
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        gap: 16px !important;
-        padding: 20px !important;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 22px;
     }
 
     .welcome-hero-right {
-        width: 100% !important;
-        align-items: flex-start !important;
-        text-align: left !important;
+        width: 100%;
+        align-items: flex-start;
+        text-align: left;
+        min-width: 0;
     }
 
-    /* Dashboard 4 KPI Stat Cards -> 2 columns on tablet */
+    .hero-clock-row {
+        justify-content: flex-start;
+    }
+
     .stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 14px !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
     }
 
-    /* Dashboard Main Split Grid -> 1 stacked column on tablet & mobile */
     .dashboard-grid {
-        grid-template-columns: 1fr !important;
-        gap: 18px !important;
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    /* Per-page grids defined in inline <style> blocks */
+    .m7-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
 /* ==========================================================================
-   MOBILE BREAKPOINT (320px – 640px)
+   MOBILE  (<= 760px)
    ========================================================================== */
-@media (max-width: 640px) {
-    .main,
-    .main-content,
-    .content,
-    .container {
-        padding: 12px !important;
+@media (max-width: 760px) {
+    .sidebar {
+        width: min(280px, 85vw);
     }
 
-    /* Welcome Hero Card */
+    .topbar {
+        height: auto;
+        min-height: 64px;
+        padding: 10px 14px;
+        gap: 12px;
+    }
+
+    .topbar > div:not(.topbar-right) {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .topbar h1 {
+        font-size: 17px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+        gap: 10px;
+        flex-shrink: 0;
+    }
+
+    .top-user {
+        display: none;
+    }
+
+    .system-live {
+        font-size: 9px;
+        white-space: nowrap;
+    }
+
+    .content {
+        padding: 16px 12px;
+    }
+
+    .footer {
+        padding: 14px 12px;
+        line-height: 1.5;
+    }
+
+    /* Page headings with action buttons */
+    .page-intro {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .page-intro > .btn,
+    .page-intro > a.btn {
+        align-self: stretch;
+        justify-content: center;
+    }
+
+    .page-intro > div[style*="display:flex"],
+    .page-intro > span[style*="display:flex"] {
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .card {
+        padding: 15px 14px;
+        border-radius: 12px;
+    }
+
+    /* Toolbars / filters / search */
+    .toolbar {
+        align-items: stretch;
+    }
+
+    .toolbar > *,
+    .toolbar .search {
+        flex: 1 1 100%;
+        max-width: 100%;
+    }
+
+    .toolbar input,
+    .toolbar select,
+    .toolbar .btn {
+        width: 100%;
+    }
+
+    .filters {
+        grid-template-columns: 1fr;
+    }
+
+    input[type="date"][style*="max-width"] {
+        max-width: 100% !important;
+    }
+
+    /* Buttons groups */
+    .form-actions {
+        flex-wrap: wrap;
+    }
+
+    .form-actions .btn,
+    .form-actions button {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+
+    /* Inline-styled button rows */
+    div[style*="display:flex;gap:8px"],
+    div[style*="display:flex; gap:8px"],
+    span[style*="display:flex;gap:10px"] {
+        flex-wrap: wrap;
+    }
+
+    /* Reset-password mini form in user table */
+    details form[style*="display:flex"] {
+        flex-wrap: wrap;
+    }
+
+    details form input[style*="min-width"] {
+        min-width: 0 !important;
+        flex: 1 1 140px;
+    }
+
+    /* Key/value tables (profile) */
+    th[style*="width: 220px"] {
+        width: 130px !important;
+    }
+
+    /* Tables scroll horizontally inside their card */
+    .table-wrap,
+    .repair-table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Dashboard hero */
     .welcome-hero-card {
-        padding: 16px !important;
-        border-radius: 14px !important;
+        padding: 18px;
+        border-radius: 14px;
+    }
+
+    .welcome-hero-title {
+        font-size: 24px;
     }
 
     .welcome-hero-user {
-        font-size: 20px !important;
+        font-size: 17px;
         word-break: break-word;
     }
 
-    .hero-clock-digits {
-        font-size: 24px !important;
+    .welcome-hero-sub {
+        max-width: none;
     }
 
-    /* 4 KPI Stat Cards -> 1 single full-width column on mobile */
-    .stats {
+    .hero-clock-digits {
+        font-size: 28px;
+    }
+
+    .watch-alert-box {
+        flex-wrap: wrap;
+    }
+
+    .quick-grid {
         grid-template-columns: 1fr !important;
-        gap: 10px !important;
+    }
+
+    /* Maintenance / defects / repair pages */
+    .mi-stat {
+        padding: 16px 18px;
+    }
+
+    .mi-stat b {
+        font-size: 30px;
+    }
+
+    .mi-bar select,
+    .mi-bar input {
+        width: 100%;
+    }
+
+    .defect-toolbar input,
+    .defect-toolbar select {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .defect-table {
+        min-width: 760px;
+    }
+
+    .repair-section {
+        padding: 15px 14px;
+    }
+
+    .repair-table {
+        min-width: 760px;
+    }
+
+    /* Maps */
+    #member7-map {
+        height: 360px;
+    }
+
+    .map-placeholder {
+        min-height: 200px;
+    }
+
+    .map-legend {
+        gap: 12px;
+    }
+
+    /* Analytics */
+    .m7-map-toolbar,
+    .m7-filter {
+        gap: 12px;
+        align-items: stretch;
+    }
+
+    .m7-kpis,
+    .m7-charts {
+        grid-template-columns: 1fr;
+    }
+
+    /* Report module */
+    .rc-report .report-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Pagination */
+    .pager {
+        gap: 4px;
+    }
+
+    /* Login */
+    .login-page {
+        grid-template-columns: 1fr !important;
+    }
+
+    .login-art {
+        display: none;
+    }
+
+    .rc-login-panel {
+        padding: 20px 14px !important;
+        min-height: 100vh;
+    }
+
+    .rc-login-box {
+        padding: 26px 20px !important;
+        border-radius: 14px !important;
+    }
+
+    .rc-login-nav-back {
+        text-align: left;
+    }
+
+    /* Welcome (index.php) */
+    .hero-inner {
+        padding: 22px 16px 12px;
+    }
+
+    .hero-brand-row {
+        margin-bottom: 24px;
+    }
+
+    .hero-copy h1 {
+        font-size: 26px;
+    }
+
+    .hero-copy p {
+        font-size: 14.5px;
+        margin-bottom: 20px;
+    }
+
+    .hero-cta-group .btn-primary-teal {
+        width: 100%;
+    }
+
+    .gallery-wrap {
+        padding: 28px 16px;
+    }
+}
+
+/* ==========================================================================
+   SMALL PHONES  (<= 480px)
+   ========================================================================== */
+@media (max-width: 480px) {
+    .stats {
+        grid-template-columns: 1fr;
+        gap: 10px;
     }
 
     .stat {
-        padding: 14px 16px !important;
+        padding: 14px 16px;
     }
 
+    .stats .stat .stat-value,
     .stat-value {
         font-size: 26px !important;
     }
 
-    /* Cards & Latest Train Schedules Table */
-    .dashboard-grid .card {
-        padding: 16px 14px !important;
-        border-radius: 14px !important;
-    }
-
-    .table-wrap {
-        width: 100% !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch;
-        display: block !important;
-    }
-
-    .table-wrap table {
-        min-width: 520px; /* Keeps columns legible while scrolling smoothly inside card */
-    }
-
-    /* Operations Watch Alert Box */
-    .watch-alert-box {
-        flex-wrap: wrap !important;
-        gap: 10px !important;
-        padding: 14px !important;
-    }
-
-    /* Quick Access 2x2 Grid -> 1 clean full-width column on mobile */
-    .quick-grid {
+    .mi-stats,
+    .defect-dashboard,
+    .repair-dashboard {
         grid-template-columns: 1fr !important;
-        gap: 10px !important;
     }
 
-    .quick-link {
-        width: 100% !important;
-        padding: 12px 14px !important;
+    .hero-copy h1 {
+        font-size: 23px;
+    }
+
+    .hero-clock-digits {
+        font-size: 24px;
+    }
+
+    .topbar h1 {
+        font-size: 16px;
+    }
+
+    .system-live {
+        display: none;
+    }
+
+    #member7-map {
+        height: 300px;
+    }
+
+    #trainMap {
+        height: 320px !important;
+    }
+
+    .btn {
+        padding: 10px 13px;
     }
 }
